@@ -144,7 +144,7 @@ class CampusPainter extends CustomPainter {
 class CartoonHeader extends StatefulWidget {
   final double height, bx, bs, groundY, sunX, bottomRadius;
   final Widget? child;
-  final bool showBuilding; // false = langit, awan, rumput & pohon saja (tanpa gedung)
+  final bool showBuilding;
 
   const CartoonHeader({
     super.key,
@@ -514,7 +514,7 @@ class _CampusAtmospherePainter extends CustomPainter {
       _drawUnesaRectorateBuilding(canvas, w * 0.5, baseY, w, h, n);
     }
 
-    // 7. HAMPARAN LAPANGAN RUMPUT & JALAN SETAPAK PAVING
+    // 7. HAMPARAN LAPANGAN RUMPUT BERSIH & JALAN SETAPAK PAVING
     final lawnPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
@@ -633,6 +633,7 @@ class _CampusAtmospherePainter extends CustomPainter {
     }
   }
 
+  // Tekstur pencahayaan halus pada hamparan rumput (tanpa garis helai rumput berbentuk centang)
   void _drawLawnTexture(
       Canvas canvas, double w, double h, double topY, double n) {
     for (int row = 0; row < 5; row++) {
@@ -667,34 +668,6 @@ class _CampusAtmospherePainter extends CustomPainter {
         p,
       );
       canvas.restore();
-    }
-
-    final bladeDark = _lerpRGB([28, 96, 48], [6, 22, 18], n);
-    final bladeLit = _lerpRGB([134, 212, 102], [20, 56, 42], n);
-    for (int i = 0; i < 95; i++) {
-      final rx = ((i * 97 + 13) % 100) / 100.0;
-      final ry = ((i * 53 + 7) % 100) / 100.0;
-      final gx = rx * w;
-      if ((gx - w * 0.5).abs() < 22 + ry * 22) continue;
-      final gy = topY + 3 + ry * (h - topY - 4);
-      final depthScale = 0.45 + ry * 0.85;
-      final wind = sin(time * 2.1 + gx * 0.04 + gy * 0.08) * 1.4 * depthScale;
-
-      final bh = (3.2 + (i % 3) * 1.1) * depthScale;
-      final paint = Paint()
-        ..color = i % 2 == 0 ? bladeLit : bladeDark
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 0.85 * depthScale;
-
-      final path = Path()
-        ..moveTo(gx, gy)
-        ..quadraticBezierTo(gx + wind * 0.5, gy - bh * 0.6,
-            gx - 1.1 * depthScale + wind, gy - bh)
-        ..moveTo(gx + 1.2 * depthScale, gy)
-        ..quadraticBezierTo(gx + 1.2 * depthScale + wind * 0.6, gy - bh * 0.55,
-            gx + 2.2 * depthScale + wind, gy - bh * 0.88);
-      canvas.drawPath(path, paint);
     }
   }
 
@@ -1576,7 +1549,7 @@ class _CampusAtmospherePainter extends CustomPainter {
           old.atmosphere.moonProgress != atmosphere.moonProgress;
 }
 
-// ------------------------------------------------------------------ header halaman lain (seragam dengan beranda)
+// ------------------------------------------------------------------ header halaman lain (seragam dengan beranda & menampilkan gedung)
 class BandHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -1590,9 +1563,9 @@ class BandHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = isDark(context);
     return CartoonHeader(
-      height: height ?? 144,
+      height: height ?? 280,
       sunX: .86,
-      showBuilding: false,
+      showBuilding: true,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -1603,12 +1576,12 @@ class BandHeader extends StatelessWidget {
                 end: Alignment.bottomCenter,
                 colors: dark
                     ? [
-                  const Color(0xFF070E1E).withValues(alpha: 0.55),
-                  const Color(0xFF0B1730).withValues(alpha: 0.35),
+                  const Color(0xFF070E1E).withValues(alpha: 0.45),
+                  Colors.transparent,
                 ]
                     : [
-                  const Color(0xFF0E74D6).withValues(alpha: 0.16),
-                  const Color(0xFF093275).withValues(alpha: 0.28),
+                  const Color(0xFF0E74D6).withValues(alpha: 0.12),
+                  Colors.transparent,
                 ],
               ),
             ),
@@ -1629,8 +1602,8 @@ class BandHeader extends StatelessWidget {
                             horizontal: 14, vertical: 8),
                         decoration: BoxDecoration(
                           color: dark
-                              ? const Color(0xFF0F172A).withValues(alpha: 0.84)
-                              : Colors.white.withValues(alpha: 0.92),
+                              ? const Color(0xFF0F172A).withValues(alpha: 0.88)
+                              : Colors.white.withValues(alpha: 0.94),
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
                             color: dark

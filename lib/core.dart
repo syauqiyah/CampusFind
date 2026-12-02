@@ -94,7 +94,6 @@ bool isShiftActiveNow(String shiftText, [DateTime? now]) {
     if (start < end) {
       return nowMinutes >= start && nowMinutes < end;
     } else {
-      // Shift lintas tengah malam, misal 21.00 - 07.00
       return nowMinutes >= start || nowMinutes < end;
     }
   }
@@ -524,6 +523,26 @@ class Store extends ChangeNotifier {
     }
   }
 
+  /// Helper khusus untuk menyimpan sesi login satpam secara permanen.
+  Future<void> loginGuard({
+    required String id,
+    required String officerName,
+    required String posName,
+    String emailOrUsername = '',
+  }) async {
+    final cleanId = id.trim().toUpperCase();
+    final cleanPos = posName.trim().isNotEmpty ? posName.trim() : defaultPosList[0];
+    final cleanEmail = emailOrUsername.trim().isNotEmpty ? emailOrUsername.trim() : cleanId;
+
+    await login(
+      uid: cleanId,
+      name: officerName.trim(),
+      email: cleanEmail,
+      role: 'satpam',
+      postName: cleanPos,
+    );
+  }
+
   Future<void> login({
     required String uid,
     required String name,
@@ -566,10 +585,14 @@ class Store extends ChangeNotifier {
     await prefs.setString('user_photo_url', user.photoUrl);
 
     if (guard) {
+      await prefs.setBool('guard_logged_in', true);
       await prefs.setString('guard_id', guardId);
       await prefs.setString('guard_pos', guardPos);
+      await prefs.setString('guard_name', customName);
       _syncLoggedInGuardAssignment();
       await issuePosToken(guardPos);
+    } else {
+      await prefs.remove('guard_logged_in');
     }
 
     notifyListeners();
@@ -578,44 +601,79 @@ class Store extends ChangeNotifier {
   Future<void> restoreSession() async {
     final prefs = await SharedPreferences.getInstance();
     final isLoggedInPref = prefs.getBool('is_logged_in') ?? false;
+    final guardLoggedInPref = prefs.getBool('guard_logged_in') ?? false;
 
-    if (isLoggedInPref) {
-      final firebaseUser = FirebaseAuth.instance.currentUser;
-      final savedUid = prefs.getString('user_uid') ?? '';
-      final savedEmail = prefs.getString('user_email') ?? '';
+    if (isLoggedInPref || guardLoggedInPref) {
+      final savedRole = prefs.getString('user_role') ??
+          (guardLoggedInPref ? 'satpam' : 'mahasiswa');
+      final isGuardSession =
+          guardLoggedInPref || savedRole == 'satpam' || savedRole == 'guard';
 
-      final finalUid = (firebaseUser?.uid != null && firebaseUser!.uid.isNotEmpty)
-          ? firebaseUser.uid
-          : savedUid;
-      final finalEmail = (firebaseUser?.email != null && firebaseUser!.email!.isNotEmpty)
-          ? firebaseUser.email!
-          : savedEmail;
+      if (isGuardSession) {
+        final savedGuardId = (prefs.getString('guard_id') ??
+            prefs.getString('user_uid') ??
+            '')
+            .trim()
+            .toUpperCase();
+        final savedGuardName = (prefs.getString('guard_name') ??
+            prefs.getString('user_name') ??
+            'Petugas Pos')
+            .trim();
+        final savedGuardPos = (prefs.getString('guard_pos') ??
+            prefs.getString('user_post_name') ??
+            defaultPosList[0])
+            .trim();
+        final savedGuardEmail =
+        (prefs.getString('user_email') ?? savedGuardId).trim();
 
-      final savedName = prefs.getString('user_name') ?? '';
-      final savedNim = prefs.getString('user_nim') ?? '';
-      final savedRole = prefs.getString('user_role') ?? (guard ? 'satpam' : 'mahasiswa');
-      final savedPostName = prefs.getString('user_post_name') ?? guardPos;
-      final savedPhotoUrl = prefs.getString('user_photo_url') ?? firebaseUser?.photoURL ?? '';
+        guard = true;
+        guardId = savedGuardId;
+        guardPos = savedGuardPos.isNotEmpty ? savedGuardPos : defaultPosList[0];
+        email = savedGuardEmail;
+        if (savedGuardName.isNotEmpty) customName = savedGuardName;
 
-      currentUser = AppUser(
-        uid: finalUid,
-        name: savedName,
-        email: finalEmail,
-        nim: savedNim,
-        role: savedRole,
-        postName: savedPostName,
-        photoUrl: savedPhotoUrl,
-      );
+        currentUser = AppUser(
+          uid: savedGuardId,
+          name: savedGuardName,
+          email: savedGuardEmail,
+          role: 'satpam',
+          postName: guardPos,
+        );
+      } else {
+        final firebaseUser = FirebaseAuth.instance.currentUser;
+        final savedUid = prefs.getString('user_uid') ?? '';
+        final savedEmail = prefs.getString('user_email') ?? '';
 
-      guard = (savedRole == 'satpam' || savedRole == 'guard');
-      if (guard) {
-        guardId = (prefs.getString('guard_id') ?? finalUid).trim().toUpperCase();
+        final finalUid =
+        (firebaseUser?.uid != null && firebaseUser!.uid.isNotEmpty)
+            ? firebaseUser.uid
+            : savedUid;
+        final finalEmail =
+        (firebaseUser?.email != null && firebaseUser!.email!.isNotEmpty)
+            ? firebaseUser.email!
+            : savedEmail;
+
+        final savedName = prefs.getString('user_name') ?? '';
+        final savedNim = prefs.getString('user_nim') ?? '';
+        final savedPhotoUrl =
+            prefs.getString('user_photo_url') ?? firebaseUser?.photoURL ?? '';
+
+        guard = false;
+        email = finalEmail;
+        if (savedName.isNotEmpty) customName = savedName;
+
+        currentUser = AppUser(
+          uid: finalUid,
+          name: savedName,
+          email: finalEmail,
+          nim: savedNim,
+          role: savedRole,
+          photoUrl: savedPhotoUrl,
+        );
       }
-      email = finalEmail;
-      if (savedName.isNotEmpty) customName = savedName;
-      if (guard && savedPostName.isNotEmpty) guardPos = savedPostName;
     } else {
       currentUser = null;
+      guard = false;
     }
     notifyListeners();
   }
@@ -628,6 +686,10 @@ class Store extends ChangeNotifier {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_nameStorageKey, clean);
+    await prefs.setString('user_name', clean);
+    if (guard) {
+      await prefs.setString('guard_name', clean);
+    }
 
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid != null && !guard) {
@@ -686,6 +748,7 @@ class Store extends ChangeNotifier {
     guardPos = cleanPos;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user_post_name', cleanPos);
+    await prefs.setString('guard_pos', cleanPos);
     notifyListeners();
     await issuePosToken(cleanPos);
   }
@@ -699,6 +762,37 @@ class Store extends ChangeNotifier {
     await p.remove('cf_data_v3');
     final savedCustomName = p.getString(_nameStorageKey) ?? '';
     if (savedCustomName.isNotEmpty) customName = savedCustomName;
+
+    // Jika sesi satpam aktif tetapi belum sempat memanggil saveSession (misal login langsung ubah field store),
+    // pastikan status login tetap tersimpan permanen ke SharedPreferences.
+    if (guard && (guardId.isNotEmpty || email.isNotEmpty)) {
+      await p.setBool('is_logged_in', true);
+      await p.setBool('guard_logged_in', true);
+      await p.setString('user_role', 'satpam');
+      if (guardId.isNotEmpty) {
+        await p.setString('user_uid', guardId);
+        await p.setString('guard_id', guardId);
+      }
+      if (email.isNotEmpty) await p.setString('user_email', email);
+      if (guardPos.isNotEmpty) {
+        await p.setString('user_post_name', guardPos);
+        await p.setString('guard_pos', guardPos);
+      }
+      if (customName.isNotEmpty) {
+        await p.setString('user_name', customName);
+        await p.setString('guard_name', customName);
+      }
+      currentUser ??= AppUser(
+        uid: guardId.isNotEmpty ? guardId : email,
+        name: name,
+        email: email.isNotEmpty ? email : guardId,
+        role: 'satpam',
+        postName: guardPos,
+      );
+      if (posToken.isEmpty) {
+        await issuePosToken(guardPos);
+      }
+    }
 
     await _repSub?.cancel();
     await _claimSub?.cancel();
@@ -1287,9 +1381,11 @@ class Store extends ChangeNotifier {
     await prefs.remove('user_nim');
     await prefs.remove('user_role');
     await prefs.remove('user_post_name');
+    await prefs.remove('user_photo_url');
     await prefs.remove('guard_logged_in');
     await prefs.remove('guard_id');
     await prefs.remove('guard_pos');
+    await prefs.remove('guard_name');
 
     notifyListeners();
   }

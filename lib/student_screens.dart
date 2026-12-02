@@ -476,7 +476,8 @@ class _StudentHomeState extends State<StudentHome> {
                           height: 34,
                           child: ElevatedButton.icon(
                             onPressed: () => widget.onGo(1),
-                            icon: const Icon(Icons.add_circle_outline_rounded,
+                            icon: const Icon(
+                                Icons.add_circle_outline_rounded,
                                 size: 16),
                             label: const Text(
                               'Lapor Sekarang',
@@ -682,9 +683,12 @@ class _ReportHubState extends State<ReportHub> {
 
       return _sheetPage(
         context,
-        headerHeight: 144,
-        header: const BandHeader('Laporan',
-            subtitle: 'Laporkan barang hilang atau yang kamu temukan'),
+        headerHeight: 280,
+        header: const HomeHeader(
+          name: 'Laporan',
+          subtitle: 'Laporkan barang hilang atau yang kamu temukan',
+          height: 280,
+        ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1156,7 +1160,6 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
     final dark = isDark(context);
     final toskaAccent = dark ? const Color(0xFF22B8CF) : kToska;
 
-    // Penemu wajib unggah foto dulu; pelapor kehilangan langsung lihat form (foto opsional)
     final showFields = !found || ((_aiDetected || _aiFailed) && !_aiLoading);
 
     return Scaffold(
@@ -2248,10 +2251,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
         return _sheetPage(
           context,
-          headerHeight: 144,
-          header: const BandHeader(
-            'Notifikasi',
+          headerHeight: 280,
+          header: const HomeHeader(
+            name: 'Notifikasi',
             subtitle: 'Info kecocokan & status verifikasi',
+            height: 280,
           ),
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

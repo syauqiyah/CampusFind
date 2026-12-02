@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'auth_screens.dart';
-import 'cartoon.dart';
 import 'core.dart';
 import 'widgets.dart';
 
@@ -115,7 +114,7 @@ class ProfileScreen extends StatelessWidget {
       title: const Text('Keluar akun?',
           style: TextStyle(fontWeight: FontWeight.w800)),
       content:
-      const Text('Kamu perlu login lagi untuk memakai CampusFind.'),
+      const Text('Kamu perlu masuk kembali untuk menggunakan CampusFind.'),
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(c), child: const Text('Batal')),
@@ -188,7 +187,7 @@ class ProfileScreen extends StatelessWidget {
       final contactSubtitle = store.guard
           ? '${store.email} • ${store.guardPos}'
           : store.email;
-      const double headerHeight = 165;
+      const double headerHeight = 280;
 
       return Container(
         color: bgColor,
@@ -196,9 +195,9 @@ class ProfileScreen extends StatelessWidget {
           physics: const BouncingScrollPhysics(),
           child: Stack(
             children: [
-              // 1. Latar Belakang Gedung Rektorat UNESA (Tetap ada seperti awal)
-              BandHeader(
-                'Profile',
+              // 1. Latar Belakang Gedung Rektorat UNESA (Seragam 280px dengan halaman lain)
+              HomeHeader(
+                name: 'Profil',
                 subtitle: store.guard
                     ? 'Satpam Pos UNESA • ${store.guardPos}'
                     : 'Mahasiswa UNESA',
@@ -227,7 +226,7 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Header Profil Atas (Statis / tidak bisa dipencet)
+                    // Header Profil Atas
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
@@ -269,11 +268,11 @@ class ProfileScreen extends StatelessWidget {
 
                     const SizedBox(height: 18),
 
-                    // Daftar Menu Utama
+                    // Daftar Menu Utama (Seragam Bahasa Indonesia)
                     _menuItem(
                       context,
                       icon: Icons.person_outline_rounded,
-                      label: 'My Profile',
+                      label: 'Profil Saya',
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -284,7 +283,7 @@ class ProfileScreen extends StatelessWidget {
                     _menuItem(
                       context,
                       icon: Icons.settings_outlined,
-                      label: 'Settings',
+                      label: 'Pengaturan',
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -314,11 +313,11 @@ class ProfileScreen extends StatelessWidget {
                     Divider(height: 1, color: borderC(context)),
                     const SizedBox(height: 10),
 
-                    // Tombol Logout (Dinaikkan agar pas dan proporsional)
+                    // Tombol Keluar
                     _menuItem(
                       context,
                       icon: Icons.logout_rounded,
-                      label: 'Logout',
+                      label: 'Keluar',
                       color: dark
                           ? const Color(0xFFF87171)
                           : const Color(0xFFDC2626),
@@ -335,7 +334,7 @@ class ProfileScreen extends StatelessWidget {
   );
 }
 
-// ------------------------------------------------------------------ My Profile
+// ------------------------------------------------------------------ Profil Saya
 class MyProfileDetailScreen extends StatefulWidget {
   const MyProfileDetailScreen({super.key});
 
@@ -475,7 +474,7 @@ class _MyProfileDetailScreenState extends State<MyProfileDetailScreen> {
       backgroundColor:
       dark ? const Color(0xFF09111E) : const Color(0xFFF8FAFC),
       appBar: AppBar(
-        title: const Text('My Profile', style: TextStyle(fontSize: 16)),
+        title: const Text('Profil Saya', style: TextStyle(fontSize: 16)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -548,9 +547,9 @@ class _MyProfileDetailScreenState extends State<MyProfileDetailScreen> {
             icon: Icons.person_outline_rounded,
           ),
 
-          // Jenis Kelamin (Gender sesuai akun login)
+          // Jenis Kelamin
           const Text(
-            'Jenis Kelamin (Gender)',
+            'Jenis Kelamin',
             style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
           ),
           const SizedBox(height: 6),
@@ -587,9 +586,9 @@ class _MyProfileDetailScreenState extends State<MyProfileDetailScreen> {
 
           const SizedBox(height: 16),
 
-          // Contact Detail (Email / ID Akun Login)
+          // Detail Kontak
           const Text(
-            'Contact Detail',
+            'Detail Kontak',
             style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
           ),
           const SizedBox(height: 6),
@@ -618,8 +617,8 @@ class _MyProfileDetailScreenState extends State<MyProfileDetailScreen> {
                         children: [
                           Text(
                             store.guard
-                                ? 'ID Petugas Login'
-                                : 'Email Akun Login',
+                                ? 'ID Petugas Masuk'
+                                : 'Email Akun Masuk',
                             style:
                             TextStyle(fontSize: 11, color: mutedC(context)),
                           ),
@@ -672,10 +671,10 @@ class _MyProfileDetailScreenState extends State<MyProfileDetailScreen> {
 
           const SizedBox(height: 26),
 
-          // Tombol Save jika melakukan perubahan
+          // Tombol Simpan jika melakukan perubahan
           if (_hasChanges)
             PrimaryButton(
-              _saving ? 'Menyimpan...' : 'Save',
+              _saving ? 'Menyimpan...' : 'Simpan Perubahan',
               _saving ? null : _saveChanges,
             ),
         ],
@@ -684,7 +683,7 @@ class _MyProfileDetailScreenState extends State<MyProfileDetailScreen> {
   }
 }
 
-// ------------------------------------------------------------------ Settings
+// ------------------------------------------------------------------ Pengaturan
 class ProfileSettingsScreen extends StatelessWidget {
   const ProfileSettingsScreen({super.key});
 
@@ -698,7 +697,7 @@ class ProfileSettingsScreen extends StatelessWidget {
         backgroundColor:
         dark ? const Color(0xFF09111E) : const Color(0xFFF8FAFC),
         appBar: AppBar(
-          title: const Text('Settings', style: TextStyle(fontSize: 16)),
+          title: const Text('Pengaturan', style: TextStyle(fontSize: 16)),
         ),
         body: ListView(
           padding: const EdgeInsets.all(16),

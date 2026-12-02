@@ -44,52 +44,71 @@ Future<void> main() async {
 TextTheme _buildCleanTextTheme(Brightness brightness) {
   final isDarkMode = brightness == Brightness.dark;
   final primaryText =
-  isDarkMode ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A);
+  isDarkMode ? const Color(0xFFF8FAFC) : const Color(0xFF1E293B);
   final secondaryText =
-  isDarkMode ? const Color(0xFFCBD5E1) : const Color(0xFF475569);
+  isDarkMode ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
 
   return TextTheme(
     headlineLarge: TextStyle(
-        fontSize: 26,
-        fontWeight: FontWeight.w800,
-        color: primaryText,
-        letterSpacing: -0.6,
-        height: 1.2),
+      fontSize: 24,
+      fontWeight: FontWeight.w700,
+      color: primaryText,
+      height: 1.25,
+    ),
     headlineMedium: TextStyle(
-        fontSize: 22,
-        fontWeight: FontWeight.w800,
-        color: primaryText,
-        letterSpacing: -0.5,
-        height: 1.25),
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      color: primaryText,
+      height: 1.3,
+    ),
     titleLarge: TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.w800,
-        color: primaryText,
-        letterSpacing: -0.3),
+      fontSize: 17,
+      fontWeight: FontWeight.w600,
+      color: primaryText,
+    ),
     titleMedium: TextStyle(
-        fontSize: 15.5,
-        fontWeight: FontWeight.w700,
-        color: primaryText,
-        letterSpacing: -0.2),
-    titleSmall:
-    TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: primaryText),
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+      color: primaryText,
+    ),
+    titleSmall: TextStyle(
+      fontSize: 13.5,
+      fontWeight: FontWeight.w500,
+      color: primaryText,
+    ),
     bodyLarge: TextStyle(
-        fontSize: 14.5,
-        fontWeight: FontWeight.w500,
-        color: primaryText,
-        height: 1.45),
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      color: primaryText,
+      height: 1.4,
+    ),
     bodyMedium: TextStyle(
-        fontSize: 13.5,
-        fontWeight: FontWeight.w400,
-        color: secondaryText,
-        height: 1.45),
+      fontSize: 13,
+      fontWeight: FontWeight.w400,
+      color: secondaryText,
+      height: 1.4,
+    ),
     bodySmall: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w400,
-        color: secondaryText,
-        height: 1.4),
-    labelLarge:
-    const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.1),
+      fontSize: 12,
+      fontWeight: FontWeight.w400,
+      color: secondaryText,
+      height: 1.35,
+    ),
+    labelLarge: TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: primaryText,
+    ),
+    labelMedium: TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w400,
+      color: secondaryText,
+    ),
+    labelSmall: TextStyle(
+      fontSize: 11,
+      fontWeight: FontWeight.w400,
+      color: secondaryText,
+    ),
   );
 }
 
@@ -122,36 +141,36 @@ class CampusFindApp extends StatelessWidget {
               surface: Colors.white,
               brightness: Brightness.light,
             ),
-            scaffoldBackgroundColor: Colors.transparent,
-            appBarTheme: AppBarTheme(
-              backgroundColor: Colors.white.withValues(alpha: 0.88),
+            scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Colors.white,
               foregroundColor: kNavyPrimary,
               elevation: 0,
-              scrolledUnderElevation: 0,
+              scrolledUnderElevation: 0.5,
+              surfaceTintColor: Colors.transparent,
               centerTitle: false,
-              titleTextStyle: const TextStyle(
+              titleTextStyle: TextStyle(
                 color: kNavyPrimary,
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
+                fontSize: 16.5,
+                fontWeight: FontWeight.w600,
               ),
             ),
             inputDecorationTheme: InputDecorationTheme(
               filled: true,
               fillColor: Colors.white,
               contentPadding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: Color(0xFFDCE6F2)),
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: Color(0xFFDCE6F2)),
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: kToska, width: 1.6),
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: kToska, width: 1.5),
               ),
             ),
           ),
@@ -163,40 +182,40 @@ class CampusFindApp extends StatelessWidget {
               seedColor: const Color(0xFF22B8CF),
               primary: const Color(0xFF22B8CF),
               secondary: const Color(0xFF60A5FA),
-              surface: const Color(0xFF111D30),
+              surface: const Color(0xFF111827),
               brightness: Brightness.dark,
             ),
-            scaffoldBackgroundColor: Colors.transparent,
-            appBarTheme: AppBarTheme(
-              backgroundColor: const Color(0xFF0C1626).withValues(alpha: 0.88),
+            scaffoldBackgroundColor: const Color(0xFF0B1120),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Color(0xFF0F172A),
               foregroundColor: Colors.white,
               elevation: 0,
-              scrolledUnderElevation: 0,
+              scrolledUnderElevation: 0.5,
+              surfaceTintColor: Colors.transparent,
               centerTitle: false,
-              titleTextStyle: const TextStyle(
+              titleTextStyle: TextStyle(
                 color: Colors.white,
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
+                fontSize: 16.5,
+                fontWeight: FontWeight.w600,
               ),
             ),
             inputDecorationTheme: InputDecorationTheme(
               filled: true,
-              fillColor: const Color(0xFF111D30),
+              fillColor: const Color(0xFF111827),
               contentPadding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: Color(0xFF1E3250)),
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFF1E293B)),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: Color(0xFF1E3250)),
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFF1E293B)),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(12),
                 borderSide:
-                const BorderSide(color: Color(0xFF22B8CF), width: 1.6),
+                const BorderSide(color: Color(0xFF22B8CF), width: 1.5),
               ),
             ),
           ),
@@ -212,7 +231,7 @@ class CampusFindApp extends StatelessWidget {
                   statusBarIconBrightness:
                   dark ? Brightness.light : Brightness.dark,
                   systemNavigationBarColor:
-                  dark ? const Color(0xFF09111E) : const Color(0xFFF1F5F9),
+                  dark ? const Color(0xFF0B1120) : Colors.white,
                   systemNavigationBarIconBrightness:
                   dark ? Brightness.light : Brightness.dark,
                 ),
@@ -221,70 +240,11 @@ class CampusFindApp extends StatelessWidget {
                   left: true,
                   right: true,
                   bottom: mq.viewPadding.bottom > 0,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: dark
-                                  ? const [
-                                Color(0xFF09111E),
-                                Color(0xFF0E1B2E),
-                                Color(0xFF09111E),
-                              ]
-                                  : const [
-                                Color(0xFFF1F5F9),
-                                Color(0xFFE5F7F5),
-                                Color(0xFFF8FAFC),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        top: -90,
-                        right: -70,
-                        child: IgnorePointer(
-                          child: Container(
-                            width: 260,
-                            height: 260,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: RadialGradient(
-                                colors: [
-                                  kToska.withValues(alpha: dark ? 0.18 : 0.12),
-                                  Colors.transparent,
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: 40,
-                        left: -80,
-                        child: IgnorePointer(
-                          child: Container(
-                            width: 240,
-                            height: 240,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: RadialGradient(
-                                colors: [
-                                  kNavyPrimary
-                                      .withValues(alpha: dark ? 0.22 : 0.08),
-                                  Colors.transparent,
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (child != null) child,
-                    ],
+                  child: ColoredBox(
+                    color: dark
+                        ? const Color(0xFF0B1120)
+                        : const Color(0xFFF8FAFC),
+                    child: child ?? const SizedBox.shrink(),
                   ),
                 ),
               ),

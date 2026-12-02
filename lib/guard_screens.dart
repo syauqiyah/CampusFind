@@ -50,10 +50,15 @@ class _GuardShellState extends State<GuardShell> {
               onTap: (i) => setState(() => tab = i),
               centerTooltip: 'QR Pos Satpam',
               items: [
-                NavItem(Icons.dashboard_outlined, Icons.dashboard_rounded, 'Beranda', badge: n),
-                const NavItem(Icons.list_alt_outlined, Icons.list_alt_rounded, 'Laporan'),
-                const NavItem(Icons.qr_code_2_outlined, Icons.qr_code_2_rounded, 'QR Pos'),
-                const NavItem(Icons.person_outline_rounded, Icons.person_rounded, 'Profil'),
+                NavItem(Icons.dashboard_outlined, Icons.dashboard_rounded,
+                    'Beranda',
+                    badge: n),
+                const NavItem(
+                    Icons.list_alt_outlined, Icons.list_alt_rounded, 'Laporan'),
+                const NavItem(Icons.qr_code_2_outlined,
+                    Icons.qr_code_2_rounded, 'QR Pos'),
+                const NavItem(
+                    Icons.person_outline_rounded, Icons.person_rounded, 'Profil'),
               ],
             );
           },
@@ -281,6 +286,7 @@ class _GuardHomeState extends State<GuardHome> {
             HomeHeader(
               name: store.name.isEmpty ? 'Petugas Pos' : store.name,
               subtitle: store.guardPos,
+              height: 280,
               onProfile: () => widget.onGo?.call(3),
             ),
             Padding(
@@ -570,77 +576,103 @@ class _GuardReportListState extends State<GuardReportList> {
   String f = 'Semua', p = 'Semua Pos';
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: ListenableBuilder(
-      listenable: store,
-      builder: (context, _) {
-        final list = store.reports
-            .where((r) =>
-        (f == 'Semua' || r.typeLabel == f || r.status == f) &&
-            (p == 'Semua Pos' || r.pos == p))
-            .toList();
-        return ListView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 120),
-          children: [
-            const BandHeader('Daftar Laporan',
-                subtitle: 'Pantau seluruh laporan & status pos'),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FadeSlideIn(
-                      index: 0,
-                      child: Column(
+  Widget build(BuildContext context) {
+    final dark = isDark(context);
+    final bgColor = dark ? const Color(0xFF09111E) : const Color(0xFFF1F5F9);
+
+    return Scaffold(
+      backgroundColor: bgColor,
+      body: ListenableBuilder(
+        listenable: store,
+        builder: (context, _) {
+          final list = store.reports
+              .where((r) =>
+          (f == 'Semua' || r.typeLabel == f || r.status == f) &&
+              (p == 'Semua Pos' || r.pos == p))
+              .toList();
+          return SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: Stack(
+              children: [
+                const HomeHeader(
+                  name: 'Daftar Laporan',
+                  subtitle: 'Pantau seluruh laporan & status pos',
+                  height: 280,
+                ),
+                Container(
+                  margin: const EdgeInsets.only(top: 256),
+                  width: double.infinity,
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.sizeOf(context).height - 256,
+                  ),
+                  decoration: BoxDecoration(
+                    color: bgColor,
+                    borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(28)),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FadeSlideIn(
+                        index: 0,
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             sectionHeading(context, 'Filter Laporan'),
                             const SizedBox(height: 10),
                             FilterChips(
-                                const [
-                                  'Semua',
-                                  'Hilang',
-                                  'Ditemukan',
-                                  stWait,
-                                  stClaimed,
-                                  stDone,
-                                  stRejected,
-                                ],
-                                f,
-                                    (v) => setState(() => f = v)),
+                              const [
+                                'Semua',
+                                'Hilang',
+                                'Ditemukan',
+                                stWait,
+                                stClaimed,
+                                stDone,
+                                stRejected,
+                              ],
+                              f,
+                                  (v) => setState(() => f = v),
+                            ),
                             const SizedBox(height: 8),
                             FilterChips(
-                                ['Semua Pos', ...store.availablePosList],
-                                p,
-                                    (v) => setState(() => p = v)),
-                          ]),
-                    ),
-                    const SizedBox(height: 14),
-                    sectionHeading(context, 'Arsip Laporan',
-                        trailing: '${list.length} data'),
-                    const SizedBox(height: 10),
-                    if (list.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.all(28),
-                        child: Center(
+                              ['Semua Pos', ...store.availablePosList],
+                              p,
+                                  (v) => setState(() => p = v),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      sectionHeading(context, 'Arsip Laporan',
+                          trailing: '${list.length} data'),
+                      const SizedBox(height: 10),
+                      if (list.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.all(28),
+                          child: Center(
                             child: Text(
-                                'Tidak ada laporan pada filter ini.',
-                                style: TextStyle(color: mutedC(context)))),
-                      ),
-                    for (var i = 0; i < list.length; i++)
-                      FadeSlideIn(
-                        index: i + 1,
-                        child: ReportTile(
-                            list[i], () => openReport(context, list[i])),
-                      ),
-                  ]),
+                              'Tidak ada laporan pada filter ini.',
+                              style: TextStyle(color: mutedC(context)),
+                            ),
+                          ),
+                        ),
+                      for (var i = 0; i < list.length; i++)
+                        FadeSlideIn(
+                          index: i + 1,
+                          child: ReportTile(
+                              list[i], () => openReport(context, list[i])),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
-        );
-      },
-    ),
-  );
+          );
+        },
+      ),
+    );
+  }
 }
 
 class GuardScanScreen extends StatefulWidget {
@@ -976,7 +1008,7 @@ class _ClaimReviewScreenState extends State<ClaimReviewScreen> {
                       }, outlined: true),
                     ] else if (c.status == 'Menunggu')
                       Text(
-                        'Untuk menyetujui, tampilkan QR Barcode Pos Satpam di menu QR Pos agar dipindai oleh pengklaim.',
+                        'Untuk menyetujui, tampilkan QR Barcode Pos Satpam di HP Anda untuk dipindai oleh pengklaim.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             fontSize: 12, color: mutedC(context)),

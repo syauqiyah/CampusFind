@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'auth_screens.dart';
 import 'cartoon.dart';
 import 'unesa_logo.dart';
@@ -92,11 +91,6 @@ class _CampusSplashScreenState extends State<CampusSplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    String? brandFont;
-    try {
-      brandFont = GoogleFonts.syne().fontFamily;
-    } catch (_) {}
-
     final hour = DateTime.now().hour;
     final isNight = hour < 6 || hour >= 18;
     final screenH = MediaQuery.of(context).size.height;
@@ -233,15 +227,14 @@ class _CampusSplashScreenState extends State<CampusSplashScreen>
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text(
+                      const Text(
                         'Campus',
                         style: TextStyle(
-                          fontFamily: brandFont,
                           fontSize: 33,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: -1.0,
+                          letterSpacing: -0.5,
                           color: Colors.white,
-                          shadows: const [
+                          shadows: [
                             Shadow(
                               color: Color(0x55000000),
                               blurRadius: 10,
@@ -265,13 +258,12 @@ class _CampusSplashScreenState extends State<CampusSplashScreen>
                             ),
                           ],
                         ),
-                        child: Text(
+                        child: const Text(
                           'Find',
                           style: TextStyle(
-                            fontFamily: brandFont,
                             fontSize: 23,
                             fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
+                            letterSpacing: -0.3,
                             color: Colors.white,
                           ),
                         ),

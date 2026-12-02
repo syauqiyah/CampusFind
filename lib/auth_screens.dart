@@ -1075,7 +1075,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'nama.nim@mhs.unesa.ac.id',
+                                'nim@mhs.unesa.ac.id',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,

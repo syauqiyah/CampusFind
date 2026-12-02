@@ -1703,6 +1703,7 @@ class HomeHeader extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onProfile;
   final double height;
+  final bool? isGreeting;
 
   const HomeHeader({
     super.key,
@@ -1710,15 +1711,35 @@ class HomeHeader extends StatelessWidget {
     this.subtitle,
     this.onProfile,
     this.height = 285,
+    this.isGreeting,
   });
 
   @override
   Widget build(BuildContext context) {
     final dark = isDark(context);
     final photoUrl = store.currentUser?.photoUrl ?? '';
-    final infoText = (subtitle != null && subtitle!.isNotEmpty)
-        ? 'Halo, $name • $subtitle'
-        : 'Halo, $name';
+
+    const nonDashboardTitles = {
+      'laporan',
+      'notifikasi',
+      'profil',
+      'profile',
+      'verifikasi',
+      'riwayat',
+      'kelola',
+      'pos',
+      'inventaris',
+      'laporan & klaim',
+      'daftar barang',
+      'klaim',
+    };
+    final bool showHalo =
+        isGreeting ?? !nonDashboardTitles.contains(name.trim().toLowerCase());
+
+    final String labelPrefix = showHalo ? 'Halo, $name' : name;
+    final String infoText = (subtitle != null && subtitle!.isNotEmpty)
+        ? '$labelPrefix • $subtitle'
+        : labelPrefix;
 
     return CartoonHeader(
       height: height,
@@ -1738,117 +1759,109 @@ class HomeHeader extends StatelessWidget {
                 const AppLogo(size: 46),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: TapScale(
-                    onTap: onProfile,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: dark
-                            ? const Color(0xFF0F172A).withValues(alpha: 0.84)
-                            : Colors.white.withValues(alpha: 0.93),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: dark ? _kDarkBorder : _kLightBorder,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black
-                                .withValues(alpha: dark ? 0.28 : 0.07),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: dark
+                          ? const Color(0xFF0F172A).withValues(alpha: 0.84)
+                          : Colors.white.withValues(alpha: 0.93),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: dark ? _kDarkBorder : _kLightBorder,
                       ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      'Campus',
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black
+                              .withValues(alpha: dark ? 0.28 : 0.07),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Campus',
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.5,
+                                      height: 1.0,
+                                      color:
+                                      dark ? Colors.white : kSlateHeading,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6.5, vertical: 2.5),
+                                    decoration: BoxDecoration(
+                                      color: kEmeraldSolid,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: const Text(
+                                      'Find',
                                       style: TextStyle(
-                                        fontSize: 17,
+                                        fontSize: 13,
                                         fontWeight: FontWeight.w800,
-                                        letterSpacing: -0.5,
+                                        letterSpacing: -0.3,
                                         height: 1.0,
-                                        color:
-                                        dark ? Colors.white : kSlateHeading,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 6.5, vertical: 2.5),
-                                      decoration: BoxDecoration(
-                                        color: kEmeraldSolid,
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: const Text(
-                                        'Find',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: -0.3,
-                                          height: 1.0,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  infoText,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: dark
-                                        ? const Color(0xFFCBD5E1)
-                                        : const Color(0xFF475569),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (photoUrl.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            ClipOval(
-                              child: Image.network(
-                                photoUrl,
-                                width: 32,
-                                height: 32,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => CircleAvatar(
-                                  radius: 16,
-                                  backgroundColor: kSlateSubLabel,
-                                  child: Text(
-                                    name.isNotEmpty
-                                        ? name[0].toUpperCase()
-                                        : 'U',
-                                    style: const TextStyle(
                                         color: Colors.white,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 12),
+                                      ),
+                                    ),
                                   ),
+                                ],
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                infoText,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: dark
+                                      ? const Color(0xFFCBD5E1)
+                                      : const Color(0xFF475569),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (photoUrl.isNotEmpty) ...[
+                          const SizedBox(width: 8),
+                          ClipOval(
+                            child: Image.network(
+                              photoUrl,
+                              width: 32,
+                              height: 32,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => CircleAvatar(
+                                radius: 16,
+                                backgroundColor: kSlateSubLabel,
+                                child: Text(
+                                  name.isNotEmpty
+                                      ? name[0].toUpperCase()
+                                      : 'U',
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12),
                                 ),
                               ),
                             ),
-                          ],
-                          if (onProfile != null) ...[
-                            const SizedBox(width: 4),
-                            Icon(Icons.chevron_right_rounded,
-                                size: 18, color: mutedC(context)),
-                          ],
+                          ),
                         ],
-                      ),
+                      ],
                     ),
                   ),
                 ),
@@ -1892,7 +1905,9 @@ class HomePosStatusPill extends StatelessWidget {
               height: 9,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isOpen ? (dark ? _kDarkToska : kEmeraldSolid) : Colors.orange.shade600,
+                color: isOpen
+                    ? (dark ? _kDarkToska : kEmeraldSolid)
+                    : Colors.orange.shade600,
               ),
             ),
             const SizedBox(width: 10),
