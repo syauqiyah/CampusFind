@@ -140,9 +140,8 @@ class _SplashScreenState extends State<SplashScreen> {
               _alreadyLoggedIn = true;
             });
           } else {
-            final seen = prefs.getBool('tutorial_seen') ?? false;
             setState(() {
-              _resolvedNext = seen ? const StudentShell() : const TutorialScreen();
+              _resolvedNext = store.guard ? const GuardShell() : const StudentShell();
               _alreadyLoggedIn = true;
             });
           }
@@ -814,17 +813,13 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       final nav = Navigator.of(context);
 
-      final prefs = await SharedPreferences.getInstance();
-      if (!mounted) return;
       if (role == 'admin') {
         nav.pushAndRemoveUntil(
           smoothRoute(AdminDashboardScreen(adminEmail: email)),
               (r) => false,
         );
       } else {
-        final seen = prefs.getBool('tutorial_seen') ?? false;
-        final Widget next = seen ? const StudentShell() : const TutorialScreen();
-        nav.pushAndRemoveUntil(smoothRoute(next), (r) => false);
+        nav.pushAndRemoveUntil(smoothRoute(const StudentShell()), (r) => false);
       }
     } catch (e) {
       if (mounted) {
@@ -957,10 +952,8 @@ class _LoginScreenState extends State<LoginScreen> {
           store.customName = officialName;
         }
 
-        final seen = prefs.getBool('guard_tutorial_seen') ?? false;
         if (!mounted) return;
-        final Widget next = seen ? const GuardShell() : const TutorialScreen();
-        Navigator.pushAndRemoveUntil(context, smoothRoute(next), (r) => false);
+        Navigator.pushAndRemoveUntil(context, smoothRoute(const GuardShell()), (r) => false);
         return;
       }
     } catch (e) {

@@ -29,7 +29,8 @@ class _GuardShellState extends State<GuardShell> {
       final prefs = await SharedPreferences.getInstance();
       final seen = prefs.getBool('guard_tutorial_seen') ?? false;
       if (!seen && mounted) {
-        CoachMarkTutorial.show(context);
+        await Future.delayed(const Duration(milliseconds: 350));
+        if (mounted) CoachMarkTutorial.show(context);
       }
     });
   }

@@ -141,7 +141,8 @@ class _StudentShellState extends State<StudentShell> {
       final prefs = await SharedPreferences.getInstance();
       final seen = prefs.getBool('tutorial_seen') ?? false;
       if (!seen && mounted) {
-        CoachMarkTutorial.show(context);
+        await Future.delayed(const Duration(milliseconds: 350));
+        if (mounted) CoachMarkTutorial.show(context);
       }
     });
   }
