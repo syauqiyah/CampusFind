@@ -82,7 +82,8 @@ Widget _buildUserAvatar(
 }
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  final VoidCallback? onGoBeranda;
+  const ProfileScreen({super.key, this.onGoBeranda});
 
   void _about(BuildContext context) => showDialog(
     context: context,
@@ -295,12 +296,14 @@ class ProfileScreen extends StatelessWidget {
                       context,
                       icon: Icons.menu_book_outlined,
                       label: 'Tutorial Penggunaan Aplikasi',
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) =>
-                            const TutorialScreen(fromProfile: true)),
-                      ),
+                      onTap: () {
+                        if (onGoBeranda != null) {
+                          onGoBeranda!();
+                        }
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          CoachMarkTutorial.show(context, fromProfile: true);
+                        });
+                      },
                     ),
                     _menuItem(
                       context,

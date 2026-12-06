@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'auth_screens.dart';
 import 'cartoon.dart';
 import 'core.dart';
 import 'profile_screen.dart';
@@ -21,12 +23,24 @@ class _GuardShellState extends State<GuardShell> {
   int tab = 0;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      final seen = prefs.getBool('guard_tutorial_seen') ?? false;
+      if (!seen && mounted) {
+        CoachMarkTutorial.show(context);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final pages = [
       GuardHome(onGo: (i) => setState(() => tab = i)),
       const GuardReportList(),
       const GuardScanScreen(),
-      const ProfileScreen(),
+      ProfileScreen(onGoBeranda: () => setState(() => tab = 0)),
     ];
 
     return PopScope(
@@ -54,15 +68,21 @@ class _GuardShellState extends State<GuardShell> {
               onTap: (i) => setState(() => tab = i),
               centerTooltip: 'QR Pos Satpam',
               items: [
-                NavItem(Icons.dashboard_outlined, Icons.dashboard_rounded,
-                    'Beranda',
-                    badge: n),
+                NavItem(
+                  Icons.dashboard_outlined, Icons.dashboard_rounded, 'Beranda',
+                  badge: n,
+                ),
+                NavItem(
+                  Icons.list_alt_outlined, Icons.list_alt_rounded, 'Laporan',
+                  key: tutorialKeyGuardTabReports,
+                ),
+                NavItem(
+                  Icons.qr_code_2_outlined, Icons.qr_code_2_rounded, 'QR Pos',
+                  key: tutorialKeyGuardTabQR,
+                ),
                 const NavItem(
-                    Icons.list_alt_outlined, Icons.list_alt_rounded, 'Laporan'),
-                const NavItem(Icons.qr_code_2_outlined,
-                    Icons.qr_code_2_rounded, 'QR Pos'),
-                const NavItem(
-                    Icons.person_outline_rounded, Icons.person_rounded, 'Profil'),
+                  Icons.person_outline_rounded, Icons.person_rounded, 'Profil',
+                ),
               ],
             );
           },
@@ -294,6 +314,7 @@ class _GuardHomeState extends State<GuardHome> {
               name: store.name.isEmpty ? 'Petugas Pos' : store.name,
               subtitle: store.guardPos,
               height: 280,
+              profileKey: tutorialKeyGuardProfile,
               onProfile: () => widget.onGo?.call(3),
             ),
             Padding(
@@ -301,20 +322,31 @@ class _GuardHomeState extends State<GuardHome> {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const FadeSlideIn(index: 0, child: HomeHoursCard()),
+                    KeyedSubtree(
+                      key: tutorialKeyGuardHours,
+                      child: const FadeSlideIn(index: 0, child: HomeHoursCard()),
+                    ),
                     const SizedBox(height: 20),
-                    sectionHeading(context, 'Ringkasan Pos Satpam'),
-                    const SizedBox(height: 10),
-                    FadeSlideIn(
-                      index: 1,
-                      child: Row(children: [
-                        _stat(context, all.length, 'Total Laporan',
-                            toskaAccent),
-                        _stat(context, wait.length, 'Verifikasi',
-                            Colors.amber.shade700),
-                        _stat(context, pend.length, 'Klaim',
-                            const Color(0xFF3B82F6)),
-                      ]),
+                    KeyedSubtree(
+                      key: tutorialKeyGuardSummary,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          sectionHeading(context, 'Ringkasan Pos Satpam'),
+                          const SizedBox(height: 10),
+                          FadeSlideIn(
+                            index: 1,
+                            child: Row(children: [
+                              _stat(context, all.length, 'Total Laporan',
+                                  toskaAccent),
+                              _stat(context, wait.length, 'Verifikasi',
+                                  Colors.amber.shade700),
+                              _stat(context, pend.length, 'Klaim',
+                                  const Color(0xFF3B82F6)),
+                            ]),
+                          ),
+                        ],
+                      ),
                     ),
                     if (pend.isNotEmpty) ...[
                       const SizedBox(height: 12),
@@ -451,75 +483,83 @@ class _GuardHomeState extends State<GuardHome> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    sectionHeading(context, 'Antrean Tugas'),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: dark ? _kGuardDarkCard : Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: dark
-                              ? _kGuardDarkBorder
-                              : _kGuardLightBorder,
-                        ),
-                      ),
-                      child: Row(
+                    KeyedSubtree(
+                      key: tutorialKeyGuardQueue,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () => setState(() => queueTab = 0),
-                              child: AnimatedContainer(
-                                duration:
-                                const Duration(milliseconds: 200),
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: queueTab == 0
-                                      ? kEmeraldSolid
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  'Verifikasi (${wait.length})',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: queueTab == 0
-                                        ? Colors.white
-                                        : mutedC(context),
-                                  ),
-                                ),
+                          sectionHeading(context, 'Antrean Tugas'),
+                          const SizedBox(height: 10),
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: dark ? _kGuardDarkCard : Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: dark
+                                    ? _kGuardDarkBorder
+                                    : _kGuardLightBorder,
                               ),
                             ),
-                          ),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () => setState(() => queueTab = 1),
-                              child: AnimatedContainer(
-                                duration:
-                                const Duration(milliseconds: 200),
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: queueTab == 1
-                                      ? const Color(0xFF2563EB)
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  'Klaim (${pend.length})',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: queueTab == 1
-                                        ? Colors.white
-                                        : mutedC(context),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: () => setState(() => queueTab = 0),
+                                    child: AnimatedContainer(
+                                      duration:
+                                      const Duration(milliseconds: 200),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 10),
+                                      decoration: BoxDecoration(
+                                        color: queueTab == 0
+                                            ? kEmeraldSolid
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text(
+                                        'Verifikasi (${wait.length})',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: queueTab == 0
+                                              ? Colors.white
+                                              : mutedC(context),
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: () => setState(() => queueTab = 1),
+                                    child: AnimatedContainer(
+                                      duration:
+                                      const Duration(milliseconds: 200),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 10),
+                                      decoration: BoxDecoration(
+                                        color: queueTab == 1
+                                            ? const Color(0xFF2563EB)
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text(
+                                        'Klaim (${pend.length})',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: queueTab == 1
+                                              ? Colors.white
+                                              : mutedC(context),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],

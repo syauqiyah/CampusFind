@@ -1425,7 +1425,8 @@ class NavItem {
   final IconData icon, activeIcon;
   final String label;
   final int badge;
-  const NavItem(this.icon, this.activeIcon, this.label, {this.badge = 0});
+  final Key? key;
+  const NavItem(this.icon, this.activeIcon, this.label, {this.badge = 0, this.key});
 }
 
 /// Navbar Frosted / Liquid Glass dengan cekungan gelombang & tombol melingkar menonjol
@@ -1676,6 +1677,7 @@ class _FloatingNavState extends State<FloatingNav> {
     final inactiveColor = dark ? Colors.white70 : const Color(0xFF475569);
 
     return GestureDetector(
+      key: it.key,
       behavior: HitTestBehavior.opaque,
       onTap: () => widget.onTap(i),
       child: Column(
@@ -1937,6 +1939,7 @@ class HomeHeader extends StatelessWidget {
   final VoidCallback? onProfile;
   final double height;
   final bool? isGreeting;
+  final Key? profileKey;
 
   const HomeHeader({
     super.key,
@@ -1945,6 +1948,7 @@ class HomeHeader extends StatelessWidget {
     this.onProfile,
     this.height = 285,
     this.isGreeting,
+    this.profileKey,
   });
 
   String _timeGreeting() {
@@ -2061,6 +2065,7 @@ class HomeHeader extends StatelessWidget {
 
                       if (isDashboard)
                         TapScale(
+                          key: profileKey,
                           onTap: onProfile,
                           child: Container(
                             width: 42,

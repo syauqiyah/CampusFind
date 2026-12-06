@@ -6,7 +6,9 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'api_keys.dart';
+import 'auth_screens.dart';
 import 'cartoon.dart';
 import 'core.dart';
 import 'guard_screens.dart';
@@ -132,9 +134,15 @@ class _StudentShellState extends State<StudentShell> {
     super.initState();
     _seen = store.lastNotif?.id;
     store.addListener(_onStore);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final n = store.unread(store.email);
       if (n > 0) _alert('Kamu punya $n notifikasi baru');
+
+      final prefs = await SharedPreferences.getInstance();
+      final seen = prefs.getBool('tutorial_seen') ?? false;
+      if (!seen && mounted) {
+        CoachMarkTutorial.show(context);
+      }
     });
   }
 
@@ -185,7 +193,10 @@ class _StudentShellState extends State<StudentShell> {
         TickerMode(enabled: tab == 0, child: StudentHome(onGo: go)),
         TickerMode(enabled: tab == 1, child: const ReportHub()),
         TickerMode(enabled: tab == 2, child: const NotificationsScreen()),
-        TickerMode(enabled: tab == 3, child: const ProfileScreen()),
+        TickerMode(
+          enabled: tab == 3,
+          child: ProfileScreen(onGoBeranda: () => setState(() => tab = 0)),
+        ),
       ]),
       bottomNavigationBar: ListenableBuilder(
         listenable: store,
@@ -194,12 +205,19 @@ class _StudentShellState extends State<StudentShell> {
           onTap: go,
           items: [
             const NavItem(Icons.home_outlined, Icons.home, 'Beranda'),
-            const NavItem(
-                Icons.assignment_outlined, Icons.assignment, 'Laporan'),
-            NavItem(Icons.notifications_none, Icons.notifications,
-                'Notifikasi',
-                badge: store.unread(store.email)),
-            const NavItem(Icons.person_outline, Icons.person, 'Profil'),
+            NavItem(
+              Icons.assignment_outlined, Icons.assignment, 'Laporan',
+              key: tutorialKeyStudentTabReport,
+            ),
+            NavItem(
+              Icons.notifications_none, Icons.notifications, 'Notifikasi',
+              badge: store.unread(store.email),
+              key: tutorialKeyStudentTabNotif,
+            ),
+            NavItem(
+              Icons.person_outline, Icons.person, 'Profil',
+              key: tutorialKeyStudentProfile,
+            ),
           ],
         ),
       ),
@@ -425,6 +443,7 @@ class _StudentHomeState extends State<StudentHome> {
         header: HomeHeader(
           name: name,
           height: 280,
+          profileKey: tutorialKeyStudentProfile,
           onProfile: () => widget.onGo(3),
         ),
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 120),
@@ -433,6 +452,7 @@ class _StudentHomeState extends State<StudentHome> {
           children: [
             // 1. Kolom Pencarian Oval Frosted Glass + Tombol Filter Bulat
             Row(
+              key: tutorialKeyStudentSearch,
               children: [
                 Expanded(
                   child: FrostedGlass(
@@ -510,7 +530,10 @@ class _StudentHomeState extends State<StudentHome> {
             const SizedBox(height: 12),
 
             // 2. Status Layanan Pos Satpam
-            HomePosStatusPill(onTap: () => _showPosInfoSheet(context)),
+            HomePosStatusPill(
+              key: tutorialKeyStudentPosPill,
+              onTap: () => _showPosInfoSheet(context),
+            ),
 
             const SizedBox(height: 18),
 

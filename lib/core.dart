@@ -26,6 +26,21 @@ const skyShadow = [
   Shadow(color: Color(0xAA000000), blurRadius: 4, offset: Offset(0, 1)),
 ];
 
+// GlobalKeys untuk Coach Mark Tutorial Mahasiswa (Layar Asli)
+final tutorialKeyStudentProfile = GlobalKey();
+final tutorialKeyStudentSearch = GlobalKey();
+final tutorialKeyStudentPosPill = GlobalKey();
+final tutorialKeyStudentTabReport = GlobalKey();
+final tutorialKeyStudentTabNotif = GlobalKey();
+
+// GlobalKeys untuk Coach Mark Tutorial Satpam (Layar Asli)
+final tutorialKeyGuardProfile = GlobalKey();
+final tutorialKeyGuardHours = GlobalKey();
+final tutorialKeyGuardSummary = GlobalKey();
+final tutorialKeyGuardQueue = GlobalKey();
+final tutorialKeyGuardTabReports = GlobalKey();
+final tutorialKeyGuardTabQR = GlobalKey();
+
 // ------------------------------------------------------------ pilihan form
 const categories = ['Dompet', 'Elektronik', 'Tas', 'Kunci', 'Pakaian', 'Dokumen/Kartu', 'Alat Tulis', 'Lainnya'];
 const catIcons = {

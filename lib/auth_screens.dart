@@ -1289,6 +1289,536 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
+// ------------------------------------------------------------- tutorial interactive spotlight
+class SpotlightOverlayPainter extends CustomPainter {
+  final Rect targetRect;
+  final Color overlayColor;
+  final Color strokeColor;
+  final double borderRadius;
+  final double padding;
+
+  SpotlightOverlayPainter({
+    required this.targetRect,
+    required this.overlayColor,
+    this.strokeColor = const Color(0xFF0E7490),
+    this.borderRadius = 18.0,
+    this.padding = 8.0,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final screenRect = Offset.zero & size;
+
+    if (targetRect == Rect.zero || targetRect.isEmpty) {
+      canvas.drawRect(screenRect, Paint()..color = overlayColor);
+      return;
+    }
+
+    final inflated = targetRect.inflate(padding);
+    final rrect = RRect.fromRectAndRadius(inflated, Radius.circular(borderRadius));
+
+    final path = Path()
+      ..addRect(screenRect)
+      ..addRRect(rrect);
+    path.fillType = PathFillType.evenOdd;
+
+    canvas.drawPath(path, Paint()..color = overlayColor);
+
+    // Garis tepi lubang sorotan solid tanpa blur/neon berlebih
+    final borderPaint = Paint()
+      ..color = strokeColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+    canvas.drawRRect(rrect, borderPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant SpotlightOverlayPainter oldDelegate) {
+    return oldDelegate.targetRect != targetRect ||
+        oldDelegate.overlayColor != overlayColor ||
+        oldDelegate.strokeColor != strokeColor;
+  }
+}
+
+class SpotlightTooltipCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final int stepIndex;
+  final int totalSteps;
+  final VoidCallback onNext;
+  final VoidCallback onSkip;
+
+  const SpotlightTooltipCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.stepIndex,
+    required this.totalSteps,
+    required this.onNext,
+    required this.onSkip,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isLast = stepIndex == totalSteps - 1;
+    final dark = isDark(context);
+
+    final cardBg = dark ? const Color(0xFF132632) : Colors.white;
+    final cardBorder = dark
+        ? Border.all(color: Colors.white.withValues(alpha: 0.12), width: 1.0)
+        : Border.all(color: const Color(0xFFE2E8F0), width: 1.0);
+    final titleColor = dark ? Colors.white : const Color(0xFF0F172A);
+    final descColor = dark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
+    final accentColor = dark ? const Color(0xFF22B8CF) : const Color(0xFF0E7490);
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 380),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: cardBg,
+          borderRadius: BorderRadius.circular(20),
+          border: cardBorder,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: dark ? 0.35 : 0.08),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: dark ? 0.22 : 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, color: accentColor, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: titleColor,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${stepIndex + 1}/$totalSteps',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: accentColor,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              description,
+              style: TextStyle(
+                fontSize: 12.5,
+                color: descColor,
+                height: 1.40,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                if (!isLast)
+                  TextButton(
+                    onPressed: onSkip,
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFF64748B),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text(
+                      'Lewati',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  )
+                else
+                  const SizedBox.shrink(),
+                ElevatedButton(
+                  onPressed: onNext,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0E7490),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        isLast ? 'Selesai' : 'Lanjut',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Icon(
+                        isLast ? Icons.check_circle_rounded : Icons.arrow_forward_rounded,
+                        size: 15,
+                        color: Colors.white,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class CoachMarkTutorial {
+  static OverlayEntry? _currentEntry;
+
+  static void show(
+    BuildContext context, {
+    bool fromProfile = false,
+    VoidCallback? onFinish,
+  }) {
+    dismiss();
+
+    final overlay = Overlay.of(context, rootOverlay: true);
+    late OverlayEntry entry;
+
+    entry = OverlayEntry(
+      builder: (ctx) => _CoachMarkOverlayWidget(
+        fromProfile: fromProfile,
+        onDismiss: () {
+          dismiss();
+          onFinish?.call();
+        },
+      ),
+    );
+
+    _currentEntry = entry;
+    overlay.insert(entry);
+  }
+
+  static void dismiss() {
+    _currentEntry?.remove();
+    _currentEntry = null;
+  }
+}
+
+class _CoachMarkOverlayWidget extends StatefulWidget {
+  final bool fromProfile;
+  final VoidCallback onDismiss;
+
+  const _CoachMarkOverlayWidget({
+    required this.fromProfile,
+    required this.onDismiss,
+  });
+
+  @override
+  State<_CoachMarkOverlayWidget> createState() => _CoachMarkOverlayWidgetState();
+}
+
+class _CoachMarkOverlayWidgetState extends State<_CoachMarkOverlayWidget> {
+  int page = 0;
+  bool _isNavigating = false;
+
+  // Keys Mahasiswa (5 langkah)
+  late final List<GlobalKey> _studentKeys = [
+    tutorialKeyStudentProfile,
+    tutorialKeyStudentSearch,
+    tutorialKeyStudentPosPill,
+    tutorialKeyStudentTabReport,
+    tutorialKeyStudentTabNotif,
+  ];
+
+  // Keys Satpam (6 langkah)
+  late final List<GlobalKey> _guardKeys = [
+    tutorialKeyGuardProfile,
+    tutorialKeyGuardHours,
+    tutorialKeyGuardSummary,
+    tutorialKeyGuardQueue,
+    tutorialKeyGuardTabReports,
+    tutorialKeyGuardTabQR,
+  ];
+
+  static const _studentSteps = [
+    (
+      icon: Icons.person_outline_rounded,
+      title: 'Profil & Pengaturan Akun',
+      desc: 'Atur profil, mode gelap/terang, ukuran huruf, dan buka tutorial kapan saja.',
+    ),
+    (
+      icon: Icons.search_rounded,
+      title: 'Cari & Filter Barang',
+      desc: 'Cari barang hilang atau temuan di UNESA berdasarkan nama, lokasi, atau kategori.',
+    ),
+    (
+      icon: Icons.security_rounded,
+      title: 'Layanan Pos Satpam',
+      desc: 'Lihat jadwal jam operasional, lokasi pos aktif, dan petugas satpam yang bertugas hari ini.',
+    ),
+    (
+      icon: Icons.assignment_outlined,
+      title: 'Buat & Kelola Laporan',
+      desc: 'Laporkan barang hilang atau temuan dengan AI Auto-Fill, lalu pantau status verifikasi.',
+    ),
+    (
+      icon: Icons.notifications_active_rounded,
+      title: 'Notifikasi & AI Matching',
+      desc: 'Terima notifikasi otomatis saat sistem AI menemukan barang yang cocok dengan milikmu.',
+    ),
+  ];
+
+  static const _guardSteps = [
+    (
+      icon: Icons.person_rounded,
+      title: 'Profil & Pengaturan Pos',
+      desc: 'Ubah foto, lokasi pos aktif, dan tema aplikasi di profil petugas.',
+    ),
+    (
+      icon: Icons.schedule_rounded,
+      title: 'Jam Operasional & Shift',
+      desc: 'Pantau jam kerja pos satpam (07.00 - 21.00 WIB) dan status shift aktif.',
+    ),
+    (
+      icon: Icons.dashboard_rounded,
+      title: 'Ringkasan Pos Jaga',
+      desc: 'Lihat total laporan masuk, verifikasi tertunda, dan klaim di pos Anda.',
+    ),
+    (
+      icon: Icons.fact_check_rounded,
+      title: 'Antrean Tugas Pos',
+      desc: 'Tinjau daftar laporan barang & klaim mahasiswa yang butuh tindakan satpam.',
+    ),
+    (
+      icon: Icons.list_alt_rounded,
+      title: 'Daftar & Filter Laporan',
+      desc: 'Cari dan filter arsip laporan fisik per pos atau status verifikasi.',
+    ),
+    (
+      icon: Icons.qr_code_2_rounded,
+      title: 'QR Barcode Pos Satpam',
+      desc: 'Tampilkan QR Pos 5 menit untuk dipindai mahasiswa saat penyerahan barang.',
+    ),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _goToStep(0);
+      }
+    });
+  }
+
+  Future<void> _goToStep(int targetIndex) async {
+    if (_isNavigating) return;
+    _isNavigating = true;
+
+    final keys = store.guard ? _guardKeys : _studentKeys;
+    if (targetIndex < 0 || targetIndex >= keys.length) {
+      _isNavigating = false;
+      return;
+    }
+
+    final targetKey = keys[targetIndex];
+
+    if (targetIndex == 0) {
+      final profileKey = store.guard ? tutorialKeyGuardProfile : tutorialKeyStudentProfile;
+      if (profileKey.currentContext != null) {
+        try {
+          await Scrollable.ensureVisible(
+            profileKey.currentContext!,
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOutCubic,
+            alignment: 0.0,
+          );
+        } catch (_) {}
+      }
+    } else if (targetKey.currentContext != null) {
+      try {
+        await Scrollable.ensureVisible(
+          targetKey.currentContext!,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+          alignment: 0.35,
+        );
+        await Future.delayed(const Duration(milliseconds: 60));
+      } catch (_) {}
+    }
+
+    if (mounted) {
+      setState(() {
+        page = targetIndex;
+      });
+    }
+    _isNavigating = false;
+  }
+
+  Future<void> _finish() async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = store.guard ? 'guard_tutorial_seen' : 'tutorial_seen';
+    await prefs.setBool(key, true);
+
+    final profileKey = store.guard ? tutorialKeyGuardProfile : tutorialKeyStudentProfile;
+    if (profileKey.currentContext != null) {
+      try {
+        await Scrollable.ensureVisible(
+          profileKey.currentContext!,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+          alignment: 0.0,
+        );
+      } catch (_) {}
+    }
+
+    widget.onDismiss();
+  }
+
+  void _next() {
+    final steps = store.guard ? _guardSteps : _studentSteps;
+    if (page < steps.length - 1) {
+      _goToStep(page + 1);
+    } else {
+      _finish();
+    }
+  }
+
+  void _prev() {
+    if (page > 0) {
+      _goToStep(page - 1);
+    } else {
+      _finish();
+    }
+  }
+
+  Rect _getStepRect() {
+    final keys = store.guard ? _guardKeys : _studentKeys;
+    if (page >= 0 && page < keys.length) {
+      final key = keys[page];
+      final box = key.currentContext?.findRenderObject() as RenderBox?;
+      if (box != null && box.hasSize && box.attached) {
+        final pos = box.localToGlobal(Offset.zero);
+        return pos & box.size;
+      }
+    }
+    return Rect.zero;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final steps = store.guard ? _guardSteps : _studentSteps;
+    final step = steps[page];
+    final dark = isDark(context);
+
+    final mediaQuery = MediaQuery.of(context);
+    final topInset = mediaQuery.padding.top;
+    final bottomInset = mediaQuery.padding.bottom;
+
+    final overlayColor = Colors.black.withValues(alpha: dark ? 0.72 : 0.55);
+    final strokeColor = dark ? const Color(0xFF22B8CF) : const Color(0xFF0E7490);
+
+    return PopScope(
+      canPop: widget.fromProfile && page == 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (page > 0) {
+          _prev();
+        } else {
+          _finish();
+        }
+      },
+      child: Material(
+        type: MaterialType.transparency,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final targetRect = _getStepRect();
+            final screenHeight = constraints.maxHeight;
+
+            final spaceBelow = targetRect.isEmpty
+                ? screenHeight
+                : (screenHeight - bottomInset - targetRect.bottom);
+
+            final showBelow = targetRect.isEmpty || spaceBelow >= 210.0;
+
+            return Stack(
+              children: [
+                // Fullscreen Spotlight Overlay (Dark Tint + Solid Stroke Hole directly ON TOP of REAL NATIVE SCREEN)
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: SpotlightOverlayPainter(
+                      targetRect: targetRect,
+                      strokeColor: strokeColor,
+                      overlayColor: overlayColor,
+                      borderRadius: 18.0,
+                      padding: 8.0,
+                    ),
+                  ),
+                ),
+
+                // Floating Tooltip Card (Optimized for Mobile Portrait & Insets)
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  top: showBelow
+                      ? (targetRect.isEmpty
+                          ? topInset + 100.0
+                          : (targetRect.bottom + 14.0).clamp(topInset + 16.0, screenHeight - bottomInset - 220.0))
+                      : null,
+                  bottom: !showBelow
+                      ? (screenHeight - targetRect.top + 14.0).clamp(bottomInset + 16.0, screenHeight - topInset - 220.0)
+                      : null,
+                  child: Center(
+                    child: SpotlightTooltipCard(
+                      icon: step.icon,
+                      title: step.title,
+                      description: step.desc,
+                      stepIndex: page,
+                      totalSteps: steps.length,
+                      onNext: _next,
+                      onSkip: _finish,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
 class TutorialScreen extends StatefulWidget {
   final bool fromProfile;
   const TutorialScreen({super.key, this.fromProfile = false});
@@ -1297,157 +1827,22 @@ class TutorialScreen extends StatefulWidget {
 }
 
 class _TutorialScreenState extends State<TutorialScreen> {
-  final pc = PageController();
-  int page = 0;
-
-  static const studentPages = [
-    (Icons.mark_email_read_rounded, 'Masuk dengan Email Mahasiswa', 'Login memakai email resmi mahasiswa UNESA (@mhs.unesa.ac.id) untuk menggunakan aplikasi.'),
-    (Icons.edit_note_rounded, 'Buat Laporan', 'Di menu Laporan pilih Lapor Kehilangan atau Lapor Barang Ditemukan. Upload foto barang, AI akan mengenali nama, jenis, warna, dan ciri-ciri. Lalu pilih pos satpam.'),
-    (Icons.qr_code_2_rounded, 'Verifikasi QR Satpam', 'Buka laporan yang tersimpan kapan saja untuk memindai QR pos satpam. Setelah disetujui, laporanmu tampil di Beranda.'),
-    (Icons.auto_awesome_rounded, 'Notifikasi Pencocokan', 'Setelah laporan hilangmu disetujui, sistem mencocokkan otomatis dengan barang temuan. Notifikasi berbunyi dan menampilkan barang yang paling mirip beserta persentase kecocokan.'),
-    (Icons.verified_rounded, 'Klaim Barang', 'Buka barang temuan di Beranda atau Cari, lalu Ajukan Klaim dan sebutkan detail rahasianya. Pindai QR pos satpam saat verifikasi. Jika cocok dan disetujui, barang diserahkan kepadamu.'),
-  ];
-
-  static const guardPages = [
-    (Icons.dashboard_customize_rounded, 'Menu Beranda Satpam', 'Di menu Beranda, pantau antrean verifikasi laporan barang masuk dan daftar klaim mahasiswa yang menunggu tindakan di pos jaga Anda.'),
-    (Icons.qr_code_scanner_rounded, 'QR Barcode Pos Satpam', 'Gunakan menu QR Pos untuk menampilkan kode QR dinamis pos jaga agar dipindai mahasiswa saat menyerahkan barang temuan atau mengambil barang klaim.'),
-    (Icons.fact_check_rounded, 'Verifikasi Detail Rahasia', 'Saat meninjau klaim, aplikasi menampilkan kotak perbandingan antara ciri barang pada laporan dengan jawaban pengklaim secara berdampingan.'),
-    (Icons.task_alt_rounded, 'Keputusan & Serah Terima', 'Tekan tombol "Setujui Klaim & Serahkan Barang" jika data cocok, atau tombol "Tolak Klaim" jika data tidak sesuai.'),
-    (Icons.filter_list_rounded, 'Filter di Menu Laporan', 'Buka menu Laporan untuk melihat seluruh arsip. Gunakan chip filter status dan filter pos di bagian atas untuk menyortir data.'),
-  ];
-
-  Future<void> _finish() async {
-    if (widget.fromProfile) {
-      Navigator.pop(context);
-      return;
-    }
-    final prefs = await SharedPreferences.getInstance();
-    final key = store.guard ? 'guard_tutorial_seen' : 'tutorial_seen';
-    await prefs.setBool(key, true);
-    if (!mounted) return;
-    final Widget destination = store.guard ? const GuardShell() : const StudentShell();
-    Navigator.pushAndRemoveUntil(context, smoothRoute(destination), (r) => false);
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final fromProfile = widget.fromProfile;
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        }
+        CoachMarkTutorial.show(context, fromProfile: fromProfile);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final pages = store.guard ? guardPages : studentPages;
-    final last = page == pages.length - 1;
-    final dark = isDark(context);
-
-    return PopScope(
-      canPop: widget.fromProfile && page == 0,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-        if (page > 0) {
-          pc.previousPage(duration: const Duration(milliseconds: 320), curve: Curves.easeOutQuart);
-        } else {
-          _finish();
-        }
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(store.guard ? 'Tutorial Aplikasi Satpam' : 'Tutorial Penggunaan', style: const TextStyle(fontSize: 16)),
-          actions: [if (!last) TextButton(onPressed: _finish, child: const Text('Lewati'))],
-        ),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Column(children: [
-                Expanded(
-                  child: PageView.builder(
-                    physics: const BouncingScrollPhysics(),
-                    controller: pc,
-                    itemCount: pages.length,
-                    onPageChanged: (i) => setState(() => page = i),
-                    itemBuilder: (_, i) => AnimatedBuilder(
-                      animation: pc,
-                      builder: (context, child) {
-                        double scale = 1.0;
-                        if (pc.position.haveDimensions) {
-                          final diff = ((pc.page ?? page.toDouble()) - i).abs();
-                          scale = (1 - (diff * 0.14)).clamp(0.86, 1.0);
-                        }
-                        return Transform.scale(scale: scale, child: child);
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          CircleAvatar(
-                            radius: 54,
-                            backgroundColor: (dark ? const Color(0xFF22B8CF) : _kToskaMain).withValues(alpha: 0.12),
-                            child: Icon(
-                              pages[i].$1,
-                              size: 54,
-                              color: dark ? const Color(0xFF38BDF8) : _kToskaMain,
-                            ),
-                          ),
-                          const SizedBox(height: 28),
-                          Text(pages[i].$2, textAlign: TextAlign.center, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
-                          const SizedBox(height: 12),
-                          Text(pages[i].$3, textAlign: TextAlign.center, style: TextStyle(color: mutedC(context), height: 1.55, fontSize: 13.5)),
-                        ]),
-                      ),
-                    ),
-                  ),
-                ),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  for (var i = 0; i < pages.length; i++)
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                      margin: const EdgeInsets.all(4),
-                      width: i == page ? 26 : 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: i == page
-                            ? (dark ? const Color(0xFF22B8CF) : _kToskaMain)
-                            : borderC(context),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                ]),
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        if (last) {
-                          _finish();
-                        } else {
-                          pc.nextPage(
-                              duration: const Duration(milliseconds: 320),
-                              curve: Curves.easeOutQuart);
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: dark ? const Color(0xFF0E7490) : _kToskaMain,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: Text(
-                        last
-                            ? (widget.fromProfile ? 'Selesai' : 'Mulai Gunakan')
-                            : 'Lanjut',
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
-          ),
-        ),
-      ),
-    );
+    return const Scaffold(backgroundColor: Colors.transparent);
   }
 }
