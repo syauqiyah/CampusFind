@@ -7,6 +7,10 @@ import 'profile_screen.dart';
 import 'student_screens.dart';
 import 'widgets.dart';
 
+const Color _kGuardDarkCard = Color(0xFF111D30);
+const Color _kGuardDarkBorder = Color(0xFF1E3250);
+const Color _kGuardLightBorder = Color(0xFFDCE6F2);
+
 class GuardShell extends StatefulWidget {
   const GuardShell({super.key});
   @override
@@ -85,14 +89,15 @@ class _GuardHomeState extends State<GuardHome> {
         margin: const EdgeInsets.symmetric(horizontal: 4),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: dark ? const Color(0xFF13291F) : Colors.white,
+          color: dark ? _kGuardDarkCard : Colors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: dark ? const Color(0xFF2E5A44) : const Color(0xFFD1E7DD),
+            color: dark ? _kGuardDarkBorder : _kGuardLightBorder,
           ),
           boxShadow: [
             BoxShadow(
-              color: (dark ? Colors.black : kDeep).withValues(alpha: 0.04),
+              color: (dark ? Colors.black : kDeep)
+                  .withValues(alpha: dark ? 0.22 : 0.04),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -102,7 +107,7 @@ class _GuardHomeState extends State<GuardHome> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
             decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.12),
+              color: accent.withValues(alpha: dark ? 0.22 : 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -148,14 +153,15 @@ class _GuardHomeState extends State<GuardHome> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           decoration: BoxDecoration(
-            color: dark ? const Color(0xFF13291F) : Colors.white,
+            color: dark ? _kGuardDarkCard : Colors.white,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: dark ? const Color(0xFF2E5A44) : const Color(0xFFD1E7DD),
+              color: dark ? _kGuardDarkBorder : _kGuardLightBorder,
             ),
             boxShadow: [
               BoxShadow(
-                color: (dark ? Colors.black : kDeep).withValues(alpha: 0.04),
+                color: (dark ? Colors.black : kDeep)
+                    .withValues(alpha: dark ? 0.22 : 0.04),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),
@@ -167,7 +173,7 @@ class _GuardHomeState extends State<GuardHome> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
+                  color: accent.withValues(alpha: dark ? 0.20 : 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: accent, size: 20),
@@ -199,9 +205,9 @@ class _GuardHomeState extends State<GuardHome> {
                 padding:
                 const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
+                  color: accent.withValues(alpha: dark ? 0.20 : 0.12),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: accent.withValues(alpha: 0.3)),
+                  border: Border.all(color: accent.withValues(alpha: 0.35)),
                 ),
                 child: Text(
                   badge,
@@ -227,16 +233,16 @@ class _GuardHomeState extends State<GuardHome> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
-        color: dark ? const Color(0xFF13291F) : Colors.white,
+        color: dark ? _kGuardDarkCard : Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: dark ? const Color(0xFF2E5A44) : const Color(0xFFD1E7DD),
+          color: dark ? _kGuardDarkBorder : _kGuardLightBorder,
         ),
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle_outline_rounded,
-              color: kEmeraldSolid, size: 24),
+          Icon(Icons.check_circle_outline_rounded,
+              color: dark ? const Color(0xFF22B8CF) : kEmeraldSolid, size: 24),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -263,6 +269,7 @@ class _GuardHomeState extends State<GuardHome> {
       listenable: store,
       builder: (context, _) {
         final dark = isDark(context);
+        final toskaAccent = dark ? const Color(0xFF22B8CF) : kEmeraldSolid;
         final all = store.reports;
         final wait = all
             .where((r) => r.status == stWait && r.pos == store.guardPos)
@@ -302,11 +309,11 @@ class _GuardHomeState extends State<GuardHome> {
                       index: 1,
                       child: Row(children: [
                         _stat(context, all.length, 'Total Laporan',
-                            kEmeraldSolid),
+                            toskaAccent),
                         _stat(context, wait.length, 'Verifikasi',
-                            Colors.amber.shade800),
+                            Colors.amber.shade700),
                         _stat(context, pend.length, 'Klaim',
-                            const Color(0xFF2563EB)),
+                            const Color(0xFF3B82F6)),
                       ]),
                     ),
                     if (pend.isNotEmpty) ...[
@@ -328,7 +335,7 @@ class _GuardHomeState extends State<GuardHome> {
                           child: Row(
                             children: [
                               const Icon(Icons.verified_user_rounded,
-                                  color: Color(0xFF2563EB), size: 20),
+                                  color: Color(0xFF3B82F6), size: 20),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
@@ -343,7 +350,7 @@ class _GuardHomeState extends State<GuardHome> {
                                 ),
                               ),
                               const Icon(Icons.arrow_forward_ios_rounded,
-                                  size: 14, color: Color(0xFF2563EB)),
+                                  size: 14, color: Color(0xFF3B82F6)),
                             ],
                           ),
                         ),
@@ -357,17 +364,23 @@ class _GuardHomeState extends State<GuardHome> {
                       child: Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: dark
-                              ? const Color(0xFF13291F)
-                              : Colors.white,
+                          color: dark ? _kGuardDarkCard : Colors.white,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
                             color: isDisabledByAdmin
                                 ? Colors.redAccent
                                 : (dark
-                                ? const Color(0xFF2E5A44)
-                                : const Color(0xFFD1E7DD)),
+                                ? _kGuardDarkBorder
+                                : _kGuardLightBorder),
                           ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: (dark ? Colors.black : kDeep)
+                                  .withValues(alpha: dark ? 0.22 : 0.04),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
                         child: Row(
                           children: [
@@ -377,8 +390,8 @@ class _GuardHomeState extends State<GuardHome> {
                               decoration: BoxDecoration(
                                 color: (isDisabledByAdmin
                                     ? Colors.redAccent
-                                    : kEmeraldSolid)
-                                    .withValues(alpha: 0.14),
+                                    : toskaAccent)
+                                    .withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Icon(
@@ -387,7 +400,7 @@ class _GuardHomeState extends State<GuardHome> {
                                     : Icons.shield_rounded,
                                 color: isDisabledByAdmin
                                     ? Colors.redAccent
-                                    : kEmeraldSolid,
+                                    : toskaAccent,
                                 size: 22,
                               ),
                             ),
@@ -425,9 +438,9 @@ class _GuardHomeState extends State<GuardHome> {
                                           ? Colors.redAccent
                                           : (inShiftNow
                                           ? (dark
-                                          ? const Color(0xFF6EE7B7)
+                                          ? const Color(0xFF38BDF8)
                                           : kEmeraldSolid)
-                                          : Colors.amber.shade800),
+                                          : Colors.amber.shade700),
                                     ),
                                   ),
                                 ],
@@ -443,14 +456,12 @@ class _GuardHomeState extends State<GuardHome> {
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: dark
-                            ? const Color(0xFF13291F)
-                            : Colors.white,
+                        color: dark ? _kGuardDarkCard : Colors.white,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: dark
-                              ? const Color(0xFF2E5A44)
-                              : const Color(0xFFD1E7DD),
+                              ? _kGuardDarkBorder
+                              : _kGuardLightBorder,
                         ),
                       ),
                       child: Row(
@@ -524,7 +535,7 @@ class _GuardHomeState extends State<GuardHome> {
                           _uniformQueueCard(
                             context,
                             icon: Icons.inventory_2_outlined,
-                            accent: Colors.amber.shade800,
+                            accent: Colors.amber.shade700,
                             title: r.name,
                             subtitle:
                             '${r.typeLabel} • ${r.owner.split('@').first}',
@@ -542,7 +553,7 @@ class _GuardHomeState extends State<GuardHome> {
                             return _uniformQueueCard(
                               context,
                               icon: Icons.verified_user_outlined,
-                              accent: const Color(0xFF2563EB),
+                              accent: const Color(0xFF3B82F6),
                               title: rep?.name ?? c.reportId,
                               subtitle:
                               'Pengklaim: ${c.claimer.split('@').first}',
@@ -555,8 +566,6 @@ class _GuardHomeState extends State<GuardHome> {
                             );
                           }),
                     ],
-                    const SizedBox(height: 22),
-                    const HomeNewsSection(),
                   ]),
             ),
           ],
@@ -735,10 +744,10 @@ class _GuardScanScreenState extends State<GuardScanScreen> {
       final code = '${store.guardPos}\n${store.posToken}';
       final dark = isDark(context);
 
-      final bgCol = dark ? kDeep : softC(context);
-      final appBg = dark ? kDeep : cardC(context);
+      final bgCol = dark ? const Color(0xFF09111E) : softC(context);
+      final appBg = dark ? const Color(0xFF09111E) : cardC(context);
       final textCol = dark ? Colors.white : kForestSolid;
-      final chipBg = dark ? const Color(0xFF13291F) : Colors.white;
+      final chipBg = dark ? _kGuardDarkCard : Colors.white;
 
       return Scaffold(
         backgroundColor: bgCol,
@@ -768,12 +777,15 @@ class _GuardScanScreenState extends State<GuardScanScreen> {
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                         color: dark
-                            ? const Color(0xFF2E5A44)
-                            : const Color(0xFFD1E7DD)),
+                            ? _kGuardDarkBorder
+                            : _kGuardLightBorder),
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.location_on_rounded,
-                        color: kEmeraldSolid, size: 18),
+                    Icon(Icons.location_on_rounded,
+                        color: dark
+                            ? const Color(0xFF22B8CF)
+                            : kEmeraldSolid,
+                        size: 18),
                     const SizedBox(width: 6),
                     Text(store.guardPos,
                         style: TextStyle(
@@ -813,7 +825,7 @@ class _GuardScanScreenState extends State<GuardScanScreen> {
                             offset: const Offset(0, 5),
                           ),
                         ],
-                        border: Border.all(color: const Color(0xFFD1E7DD)),
+                        border: Border.all(color: _kGuardLightBorder),
                       ),
                       child: QrImageView(
                           data: payload,
@@ -868,10 +880,12 @@ class _GuardScanScreenState extends State<GuardScanScreen> {
                     child: LinearProgressIndicator(
                       value: progress,
                       minHeight: 5,
-                      color: kEmeraldSolid,
+                      color: dark
+                          ? const Color(0xFF22B8CF)
+                          : kEmeraldSolid,
                       backgroundColor: dark
                           ? Colors.white24
-                          : const Color(0xFFD1E7DD),
+                          : _kGuardLightBorder,
                     ),
                   ),
                 ),

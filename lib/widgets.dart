@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
+import 'dart:ui';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'cartoon.dart';
@@ -19,13 +21,13 @@ const List<Color> cardColors = [
   Color(0xFFEF6C00),
 ];
 
-const Color kEmeraldSolid = kToska;        // #1080A6 (Toska Utama)
-const Color kForestSolid = kNavyPrimary;   // #0B2058 (Biru Utama UNESA)
+const Color kEmeraldSolid = kToska; // #1080A6 (Toska Utama)
+const Color kForestSolid = kNavyPrimary; // #0B2058 (Biru Utama UNESA)
 const Color kSlateHeading = Color(0xFF0F172A);
 const Color kSlateSubLabel = Color(0xFF334155);
 
-// Palet Dark Mode Navy & Toska (serasi dengan core.dart & main.dart)
-const Color _kDarkCard = Color(0xFF111D30);
+// Palet Dark Mode Navy & Toska
+const Color _kDarkCard = Color(0xFF151E2D);
 const Color _kDarkBorder = Color(0xFF1E3250);
 const Color _kDarkToska = Color(0xFF22B8CF);
 const Color _kLightBorder = Color(0xFFDCE6F2);
@@ -123,6 +125,84 @@ class EmeraldGlass extends StatelessWidget {
         elevated: elevated,
       ),
       child: child,
+    );
+  }
+}
+
+/// Wadah Frosted / Liquid Glass bertekstur kilau kaca tinggi (kontras di Light & Dark Mode).
+class FrostedGlass extends StatelessWidget {
+  final Widget child;
+  final double borderRadius;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final double blur;
+
+  const FrostedGlass({
+    super.key,
+    required this.child,
+    this.borderRadius = 24,
+    this.padding,
+    this.margin,
+    this.blur = 24,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = isDark(context);
+    return Container(
+      margin: margin,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(borderRadius),
+        boxShadow: [
+          BoxShadow(
+            color: (dark ? Colors.black : kDeep)
+                .withValues(alpha: dark ? 0.45 : 0.12),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+          if (dark)
+            BoxShadow(
+              color: const Color(0xFF22B8CF).withValues(alpha: 0.08),
+              blurRadius: 12,
+              spreadRadius: -2,
+            ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(borderRadius),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                stops: const [0.0, 0.5, 1.0],
+                colors: dark
+                    ? [
+                  const Color(0xFF1E3252).withValues(alpha: 0.78),
+                  const Color(0xFF132238).withValues(alpha: 0.84),
+                  const Color(0xFF0D1829).withValues(alpha: 0.90),
+                ]
+                    : [
+                  Colors.white.withValues(alpha: 0.72),
+                  Colors.white.withValues(alpha: 0.42),
+                  Colors.white.withValues(alpha: 0.22),
+                ],
+              ),
+              border: Border.all(
+                width: 1.4,
+                color: dark
+                    ? const Color(0xFF38BDF8).withValues(alpha: 0.28)
+                    : Colors.white.withValues(alpha: 0.95),
+              ),
+            ),
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1213,15 +1293,24 @@ class ReportTile extends StatelessWidget {
   const ReportTile(this.r, this.onTap, {super.key});
   @override
   Widget build(BuildContext context) {
+    final dark = isDark(context);
     final locText = (r.area.trim().isEmpty || r.area.trim() == r.pos.trim())
         ? r.pos
         : '${r.area} • ${r.pos}';
     return TapScale(
       onTap: onTap,
-      child: EmeraldGlass(
+      child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
-        borderRadius: 18,
+        decoration: BoxDecoration(
+          color: dark ? const Color(0xFF151E2D) : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: dark
+                ? Colors.white.withValues(alpha: 0.08)
+                : const Color(0xFFDCE6F2),
+          ),
+        ),
         child: Row(children: [
           ClipRRect(
               borderRadius: BorderRadius.circular(12),
@@ -1263,14 +1352,23 @@ class ClaimTile extends StatelessWidget {
   const ClaimTile(this.c, this.onTap, {super.key});
   @override
   Widget build(BuildContext context) {
+    final dark = isDark(context);
     final r = store.find(c.reportId);
-    final accent = isDark(context) ? _kDarkToska : kEmeraldSolid;
+    final accent = dark ? _kDarkToska : kEmeraldSolid;
     return TapScale(
       onTap: onTap,
-      child: EmeraldGlass(
+      child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
-        borderRadius: 18,
+        decoration: BoxDecoration(
+          color: dark ? const Color(0xFF151E2D) : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: dark
+                ? Colors.white.withValues(alpha: 0.08)
+                : const Color(0xFFDCE6F2),
+          ),
+        ),
         child: Row(children: [
           Container(
             width: 42,
@@ -1330,9 +1428,9 @@ class NavItem {
   const NavItem(this.icon, this.activeIcon, this.label, {this.badge = 0});
 }
 
-/// Navbar dengan cekungan gelombang & tombol melingkar menonjol yang bergeser mulus
-/// mengikuti semua tab yang aktif tanpa terpotong di tab pertama/terakhir.
-class FloatingNav extends StatelessWidget {
+/// Navbar Frosted / Liquid Glass dengan cekungan gelombang & tombol melingkar menonjol
+/// yang BISA DI-TAP MAUPUN DI-GESER (DRAG) ke kiri/kanan secara real-time.
+class FloatingNav extends StatefulWidget {
   final int index;
   final ValueChanged<int> onTap;
   final List<NavItem> items;
@@ -1349,13 +1447,29 @@ class FloatingNav extends StatelessWidget {
   });
 
   @override
+  State<FloatingNav> createState() => _FloatingNavState();
+}
+
+class _FloatingNavState extends State<FloatingNav> {
+  double? _dragIndex;
+  int _lastHapticIdx = -1;
+
+  double _posToIndex(double localX, double totalW, int count) {
+    const double sidePad = 18.0;
+    final double usableW = (totalW - sidePad * 2).clamp(1.0, double.infinity);
+    final double slotW = usableW / count;
+    final double raw = ((localX - sidePad) / slotW) - 0.5;
+    return raw.clamp(0.0, (count - 1).toDouble());
+  }
+
+  @override
   Widget build(BuildContext context) {
     final dark = isDark(context);
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-    final int count = items.length;
+    final int count = widget.items.length;
     if (count == 0) return const SizedBox.shrink();
 
-    final int activeIdx = index.clamp(0, count - 1);
+    final int activeIdx = widget.index.clamp(0, count - 1);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -1367,125 +1481,185 @@ class FloatingNav extends StatelessWidget {
           final double usableW = totalW - sidePad * 2;
           final double slotW = usableW / count;
 
-          return TweenAnimationBuilder<double>(
-            tween: Tween<double>(end: activeIdx.toDouble()),
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutCubic,
-            builder: (context, animIndex, _) {
-              final double notchCenterX =
-                  sidePad + slotW * (animIndex + 0.5);
-              final NavItem activeItem = items[activeIdx];
+          final double targetIndex = _dragIndex ?? activeIdx.toDouble();
+          final int previewIdx = targetIndex.round().clamp(0, count - 1);
 
-              return SizedBox(
-                height: 92,
-                child: Stack(
-                  alignment: Alignment.bottomCenter,
-                  clipBehavior: Clip.none,
-                  children: [
-                    // 1. Bilah latar navigasi dengan cekungan gelombang bergerak
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      height: 66,
-                      child: CustomPaint(
-                        painter: _SlidingWaveBarPainter(
-                          notchCenterX: notchCenterX,
-                          dark: dark,
+          return GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onHorizontalDragStart: (d) {
+              final next = _posToIndex(d.localPosition.dx, totalW, count);
+              _lastHapticIdx = next.round();
+              setState(() => _dragIndex = next);
+            },
+            onHorizontalDragUpdate: (d) {
+              final next = _posToIndex(d.localPosition.dx, totalW, count);
+              final rounded = next.round();
+              if (rounded != _lastHapticIdx) {
+                _lastHapticIdx = rounded;
+                HapticFeedback.selectionClick();
+              }
+              setState(() => _dragIndex = next);
+            },
+            onHorizontalDragEnd: (d) {
+              if (_dragIndex != null) {
+                final snapped = _dragIndex!.round().clamp(0, count - 1);
+                setState(() => _dragIndex = null);
+                if (snapped != activeIdx) {
+                  widget.onTap(snapped);
+                }
+              }
+            },
+            onHorizontalDragCancel: () => setState(() => _dragIndex = null),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: targetIndex),
+              duration: _dragIndex != null
+                  ? Duration.zero
+                  : const Duration(milliseconds: 280),
+              curve: Curves.easeOutCubic,
+              builder: (context, animIndex, _) {
+                final double notchCenterX =
+                    sidePad + slotW * (animIndex + 0.5);
+                final NavItem displayItem = widget.items[previewIdx];
+
+                return SizedBox(
+                  height: 92,
+                  child: Stack(
+                    alignment: Alignment.bottomCenter,
+                    clipBehavior: Clip.none,
+                    children: [
+                      // 1. Bilah latar navigasi Liquid Glass
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: 66,
+                        child: CustomPaint(
+                          painter: _SlidingWaveShadowPainter(
+                            notchCenterX: notchCenterX,
+                            dark: dark,
+                          ),
+                          child: ClipPath(
+                            clipper:
+                            _SlidingWaveClipper(notchCenterX: notchCenterX),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                              child: CustomPaint(
+                                painter: _SlidingWaveGlassSurfacePainter(
+                                  notchCenterX: notchCenterX,
+                                  dark: dark,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
 
-                    // 2. Deretan slot tab
-                    Positioned(
-                      left: sidePad,
-                      right: sidePad,
-                      bottom: 0,
-                      height: 66,
-                      child: Row(
-                        children: [
-                          for (int i = 0; i < count; i++)
-                            Expanded(
-                              child: _buildFlatTabItem(
-                                i,
-                                items[i],
-                                isSelected: i == activeIdx,
-                                dark: dark,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-
-                    // 3. Tombol bulat toska melayang yang presisi tepat di atas cekungan
-                    Positioned(
-                      left: notchCenterX - 25,
-                      bottom: 25,
-                      child: GestureDetector(
-                        onTap: () => onTap(activeIdx),
-                        child: Stack(
-                          clipBehavior: Clip.none,
+                      // 2. Deretan slot tab (tap atau geser)
+                      Positioned(
+                        left: sidePad,
+                        right: sidePad,
+                        bottom: 0,
+                        height: 66,
+                        child: Row(
                           children: [
-                            Container(
-                              width: 50,
-                              height: 50,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: kEmeraldSolid,
-                                border: Border.all(
-                                  color: dark ? _kDarkCard : Colors.white,
-                                  width: 2.5,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: kEmeraldSolid.withValues(alpha: 0.36),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                child: Icon(
-                                  activeItem.activeIcon,
-                                  color: Colors.white,
-                                  size: 24,
-                                ),
-                              ),
-                            ),
-                            if (activeItem.badge > 0)
-                              Positioned(
-                                right: -2,
-                                top: -2,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 5.5, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFE11D48),
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                      color: dark ? _kDarkCard : Colors.white,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    '${activeItem.badge}',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      height: 1.0,
-                                    ),
-                                  ),
+                            for (int i = 0; i < count; i++)
+                              Expanded(
+                                child: _buildFlatTabItem(
+                                  i,
+                                  widget.items[i],
+                                  isSelected: i == previewIdx,
+                                  dark: dark,
                                 ),
                               ),
                           ],
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
+
+                      // 3. Tombol bulat toska melayang yang ikut meluncur saat digeser
+                      Positioned(
+                        left: notchCenterX - 25,
+                        bottom: _dragIndex != null ? 28 : 25,
+                        child: GestureDetector(
+                          onTap: () => widget.onTap(previewIdx),
+                          child: AnimatedScale(
+                            scale: _dragIndex != null ? 1.07 : 1.0,
+                            duration: const Duration(milliseconds: 140),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
+                                  width: 50,
+                                  height: 50,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        Color(0xFF22B8CF),
+                                        kEmeraldSolid,
+                                      ],
+                                    ),
+                                    border: Border.all(
+                                      color: dark
+                                          ? Colors.white.withValues(alpha: 0.75)
+                                          : Colors.white,
+                                      width: 2.2,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: kEmeraldSolid
+                                            .withValues(alpha: 0.42),
+                                        blurRadius: 14,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Center(
+                                    child: Icon(
+                                      displayItem.activeIcon,
+                                      color: Colors.white,
+                                      size: 24,
+                                    ),
+                                  ),
+                                ),
+                                if (displayItem.badge > 0)
+                                  Positioned(
+                                    right: -2,
+                                    top: -2,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 5.5, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFE11D48),
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color:
+                                          dark ? _kDarkCard : Colors.white,
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '${displayItem.badge}',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                          height: 1.0,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           );
         },
       ),
@@ -1499,11 +1673,11 @@ class FloatingNav extends StatelessWidget {
         required bool dark,
       }) {
     final activeColor = dark ? _kDarkToska : kEmeraldSolid;
-    final inactiveColor = dark ? Colors.white60 : const Color(0xFF64748B);
+    final inactiveColor = dark ? Colors.white70 : const Color(0xFF475569);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => onTap(i),
+      onTap: () => widget.onTap(i),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
@@ -1566,11 +1740,23 @@ Path _buildSlidingWaveNotchPath(Size size, double cx) {
     ..close();
 }
 
-class _SlidingWaveBarPainter extends CustomPainter {
+class _SlidingWaveClipper extends CustomClipper<Path> {
+  final double notchCenterX;
+  const _SlidingWaveClipper({required this.notchCenterX});
+
+  @override
+  Path getClip(Size size) => _buildSlidingWaveNotchPath(size, notchCenterX);
+
+  @override
+  bool shouldReclip(covariant _SlidingWaveClipper oldClipper) =>
+      oldClipper.notchCenterX != notchCenterX;
+}
+
+class _SlidingWaveShadowPainter extends CustomPainter {
   final double notchCenterX;
   final bool dark;
 
-  const _SlidingWaveBarPainter({
+  const _SlidingWaveShadowPainter({
     required this.notchCenterX,
     required this.dark,
   });
@@ -1578,29 +1764,76 @@ class _SlidingWaveBarPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final path = _buildSlidingWaveNotchPath(size, notchCenterX);
-
     final shadowPaint = Paint()
-      ..color = (dark ? Colors.black : kDeep).withValues(alpha: 0.16)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+      ..color =
+      (dark ? Colors.black : kDeep).withValues(alpha: dark ? 0.52 : 0.14)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14);
     canvas.save();
-    canvas.translate(0, 3);
+    canvas.translate(0, 5);
     canvas.drawPath(path, shadowPaint);
     canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _SlidingWaveShadowPainter oldDelegate) =>
+      oldDelegate.notchCenterX != notchCenterX || oldDelegate.dark != dark;
+}
+
+class _SlidingWaveGlassSurfacePainter extends CustomPainter {
+  final double notchCenterX;
+  final bool dark;
+
+  const _SlidingWaveGlassSurfacePainter({
+    required this.notchCenterX,
+    required this.dark,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = _buildSlidingWaveNotchPath(size, notchCenterX);
+    final rect = Offset.zero & size;
 
     final fillPaint = Paint()
       ..style = PaintingStyle.fill
-      ..color = dark ? _kDarkCard : Colors.white;
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        stops: const [0.0, 0.5, 1.0],
+        colors: dark
+            ? [
+          const Color(0xFF1E3252).withValues(alpha: 0.84),
+          const Color(0xFF132238).withValues(alpha: 0.90),
+          const Color(0xFF0D1829).withValues(alpha: 0.94),
+        ]
+            : [
+          Colors.white.withValues(alpha: 0.72),
+          Colors.white.withValues(alpha: 0.42),
+          Colors.white.withValues(alpha: 0.24),
+        ],
+      ).createShader(rect);
     canvas.drawPath(path, fillPaint);
 
     final borderPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..color = dark ? _kDarkBorder : _kLightBorder;
+      ..strokeWidth = 1.5
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: dark
+            ? [
+          const Color(0xFF38BDF8).withValues(alpha: 0.36),
+          const Color(0xFF1E3250).withValues(alpha: 0.55),
+        ]
+            : [
+          Colors.white.withValues(alpha: 0.98),
+          Colors.white.withValues(alpha: 0.55),
+        ],
+      ).createShader(rect);
     canvas.drawPath(path, borderPaint);
   }
 
   @override
-  bool shouldRepaint(covariant _SlidingWaveBarPainter oldDelegate) =>
+  bool shouldRepaint(covariant _SlidingWaveGlassSurfacePainter oldDelegate) =>
       oldDelegate.notchCenterX != notchCenterX || oldDelegate.dark != dark;
 }
 
@@ -1714,32 +1947,28 @@ class HomeHeader extends StatelessWidget {
     this.isGreeting,
   });
 
+  String _timeGreeting() {
+    final h = DateTime.now().hour;
+    if (h < 11) return 'Selamat pagi,';
+    if (h < 15) return 'Selamat siang,';
+    if (h < 18) return 'Selamat sore,';
+    return 'Selamat malam,';
+  }
+
+  String _initials(String fullName) {
+    final clean = fullName.replaceAll(RegExp(r'^[0-9_]+'), '').trim();
+    final parts =
+    clean.split(RegExp(r'[\s_]+')).where((e) => e.isNotEmpty).toList();
+    if (parts.isEmpty) return 'U';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final dark = isDark(context);
     final photoUrl = store.currentUser?.photoUrl ?? '';
-
-    const nonDashboardTitles = {
-      'laporan',
-      'notifikasi',
-      'profil',
-      'profile',
-      'verifikasi',
-      'riwayat',
-      'kelola',
-      'pos',
-      'inventaris',
-      'laporan & klaim',
-      'daftar barang',
-      'klaim',
-    };
-    final bool showHalo =
-        isGreeting ?? !nonDashboardTitles.contains(name.trim().toLowerCase());
-
-    final String labelPrefix = showHalo ? 'Halo, $name' : name;
-    final String infoText = (subtitle != null && subtitle!.isNotEmpty)
-        ? '$labelPrefix • $subtitle'
-        : labelPrefix;
+    final bool isDashboard = isGreeting ?? (onProfile != null);
 
     return CartoonHeader(
       height: height,
@@ -1747,134 +1976,195 @@ class HomeHeader extends StatelessWidget {
       bs: .52,
       groundY: .80,
       sunX: .82,
-      child: SafeArea(
-        bottom: false,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const AppLogo(size: 46),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: dark
-                          ? const Color(0xFF0F172A).withValues(alpha: 0.84)
-                          : Colors.white.withValues(alpha: 0.93),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: dark ? _kDarkBorder : _kLightBorder,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black
-                              .withValues(alpha: dark ? 0.28 : 0.07),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Campus',
-                                    style: TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.5,
-                                      height: 1.0,
-                                      color:
-                                      dark ? Colors.white : kSlateHeading,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 6.5, vertical: 2.5),
-                                    decoration: BoxDecoration(
-                                      color: kEmeraldSolid,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: const Text(
-                                      'Find',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: -0.3,
-                                        height: 1.0,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // 1. Gradasi lembut di bagian bawah gedung (menyatu ke tema siang/malam)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: height * 0.48,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.45, 1.0],
+                  colors: dark
+                      ? [
+                    const Color(0xFF09111E).withValues(alpha: 0.0),
+                    const Color(0xFF09111E).withValues(alpha: 0.65),
+                    const Color(0xFF09111E).withValues(alpha: 0.94),
+                  ]
+                      : [
+                    const Color(0xFF0B2559).withValues(alpha: 0.0),
+                    const Color(0xFF0B2559).withValues(alpha: 0.58),
+                    const Color(0xFF091E4A).withValues(alpha: 0.88),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // 2. Konten Atas (Kapsul Glass Logo + CampusFind & Avatar) & Konten Bawah (Sapaan + Nama)
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      FrostedGlass(
+                        borderRadius: 50,
+                        blur: 24,
+                        padding: const EdgeInsets.fromLTRB(6, 5, 14, 5),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const AppLogo(size: 36),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Campus',
+                              style: TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.4,
+                                color: dark ? Colors.white : kSlateHeading,
                               ),
-                              const SizedBox(height: 3),
-                              Text(
-                                infoText,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(width: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 7, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: kEmeraldSolid,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: const Text(
+                                'Find',
                                 style: TextStyle(
                                   fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: dark
-                                      ? const Color(0xFFCBD5E1)
-                                      : const Color(0xFF475569),
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
                                 ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      if (isDashboard)
+                        TapScale(
+                          onTap: onProfile,
+                          child: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: dark
+                                  ? const Color(0xFF1E3252)
+                                  : const Color(0xFFF1F5F9),
+                              border: Border.all(
+                                color: dark
+                                    ? const Color(0xFF38BDF8)
+                                    .withValues(alpha: 0.45)
+                                    : Colors.white.withValues(alpha: 0.85),
+                                width: 1.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.20),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: photoUrl.isNotEmpty
+                                ? ClipOval(
+                              child: Image.network(
+                                photoUrl,
+                                width: 42,
+                                height: 42,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) =>
+                                    _initialsText(dark),
+                              ),
+                            )
+                                : _initialsText(dark),
+                          ),
+                        ),
+                    ],
+                  ),
+
+                  // Bagian Bawah Gedung: Sapaan kecil + Nama Utama (atau Judul Halaman)
+                  TapScale(
+                    onTap: onProfile,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          isDashboard
+                              ? ((subtitle != null && subtitle!.isNotEmpty)
+                              ? '${_timeGreeting()} $subtitle'
+                              : _timeGreeting())
+                              : (subtitle ?? ''),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white.withValues(alpha: 0.85),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          name,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
+                            color: Colors.white,
+                            shadows: [
+                              Shadow(
+                                color: Color(0x66061536),
+                                blurRadius: 8,
+                                offset: Offset(0, 2),
                               ),
                             ],
                           ),
                         ),
-                        if (photoUrl.isNotEmpty) ...[
-                          const SizedBox(width: 8),
-                          ClipOval(
-                            child: Image.network(
-                              photoUrl,
-                              width: 32,
-                              height: 32,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => CircleAvatar(
-                                radius: 16,
-                                backgroundColor: kSlateSubLabel,
-                                child: Text(
-                                  name.isNotEmpty
-                                      ? name[0].toUpperCase()
-                                      : 'U',
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 12),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _initialsText(bool dark) {
+    return Center(
+      child: Text(
+        _initials(name),
+        style: TextStyle(
+          color: dark ? Colors.white : const Color(0xFF0B2559),
+          fontWeight: FontWeight.w800,
+          fontSize: 14,
         ),
       ),
     );
   }
 }
 
-/// Banner ringkas status & jam operasional pos satpam (untuk Beranda Mahasiswa).
+/// Banner ringkas status & jam operasional pos satpam berbentuk kapsul halus.
 class HomePosStatusPill extends StatelessWidget {
   final VoidCallback? onTap;
   const HomePosStatusPill({super.key, this.onTap});
@@ -1890,12 +2180,12 @@ class HomePosStatusPill extends StatelessWidget {
     return TapScale(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: dark ? _kDarkCard : const Color(0xFFEFF6FF),
-          borderRadius: BorderRadius.circular(14),
+          color: dark ? _kDarkCard : const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(50),
           border: Border.all(
-            color: dark ? _kDarkBorder : const Color(0xFFBFDBFE),
+            color: dark ? _kDarkBorder : const Color(0xFFE2E8F0),
           ),
         ),
         child: Row(
@@ -2037,139 +2327,6 @@ class HomeHoursCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class HomeNewsSection extends StatelessWidget {
-  const HomeNewsSection({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = isDark(context);
-    final pub = store.reports.where((r) => r.isPublic).toList();
-    final foundCount = pub.where((r) => r.type == ReportType.ditemukan).length;
-    final lostCount = pub.where((r) => r.type == ReportType.hilang).length;
-
-    final items = [
-      (
-      icon: Icons.inventory_2_outlined,
-      accent: dark ? _kDarkToska : kEmeraldSolid,
-      tag: 'Temuan',
-      title: '$foundCount Barang Temuan Siap Diklaim',
-      date:
-      'Tersimpan di ${store.availablePosList.length} titik pos satpam kampus',
-      ),
-      (
-      icon: Icons.search_rounded,
-      accent: kSlateSubLabel,
-      tag: 'Kehilangan',
-      title: '$lostCount Laporan Kehilangan Aktif',
-      date: 'Dicocokkan otomatis oleh sistem CampusFind',
-      ),
-      (
-      icon: Icons.qr_code_scanner_rounded,
-      accent: Colors.amber.shade800,
-      tag: 'Informasi',
-      title: 'Panduan Verifikasi & Klaim di Pos',
-      date: 'Scan QR Pos Satpam saat menyerahkan atau mengambil barang',
-      ),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        sectionHeading(context, 'Berita Terkini'),
-        const SizedBox(height: 10),
-        Container(
-          decoration: BoxDecoration(
-            color: dark ? _kDarkCard : Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: dark ? _kDarkBorder : _kLightBorder,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: dark ? 0.18 : 0.035),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              for (var i = 0; i < items.length; i++) ...[
-                if (i > 0)
-                  Divider(
-                    height: 1,
-                    indent: 68,
-                    endIndent: 14,
-                    color: dark
-                        ? _kDarkBorder.withValues(alpha: 0.8)
-                        : const Color(0xFFE2E8F0),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: items[i].accent.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(items[i].icon,
-                            color: dark && items[i].accent == kSlateSubLabel
-                                ? const Color(0xFFCBD5E1)
-                                : items[i].accent,
-                            size: 21),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              items[i].tag.toUpperCase(),
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.5,
-                                color: dark && items[i].accent == kSlateSubLabel
-                                    ? const Color(0xFF94A3B8)
-                                    : items[i].accent,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              items[i].title,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: dark ? Colors.white : kSlateHeading,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              items[i].date,
-                              style: TextStyle(
-                                  fontSize: 11.5,
-                                  color: mutedC(context),
-                                  height: 1.35),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

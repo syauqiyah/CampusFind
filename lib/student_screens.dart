@@ -59,8 +59,56 @@ Widget _sheetPage(
               borderRadius:
               const BorderRadius.vertical(top: Radius.circular(28)),
             ),
-            padding: padding ?? const EdgeInsets.fromLTRB(16, 20, 16, 120),
-            child: body,
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              children: [
+                if (dark) ...[
+                  Positioned(
+                    top: -40,
+                    right: -30,
+                    child: IgnorePointer(
+                      child: Container(
+                        width: 240,
+                        height: 240,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              const Color(0xFF0E7490).withValues(alpha: 0.24),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 170,
+                    left: -50,
+                    child: IgnorePointer(
+                      child: Container(
+                        width: 260,
+                        height: 260,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              const Color(0xFF1D4ED8).withValues(alpha: 0.16),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+                Padding(
+                  padding:
+                  padding ?? const EdgeInsets.fromLTRB(16, 20, 16, 120),
+                  child: body,
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -287,63 +335,74 @@ class _StudentHomeState extends State<StudentHome> {
     final availablePos = store.availablePosList;
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       showDragHandle: true,
       builder: (ctx) => ListenableBuilder(
         listenable: store,
-        builder: (ctx, _) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              sectionHeading(ctx, 'Layanan Pos Satpam UNESA'),
-              const SizedBox(height: 12),
-              const HomeHoursCard(),
-              const SizedBox(height: 14),
-              Text(
-                'Titik Pos & Petugas Bertugas Saat Ini:',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: dark ? Colors.white : kSlateHeading,
-                ),
-              ),
-              const SizedBox(height: 8),
-              for (final posName in availablePos)
-                Builder(builder: (context) {
-                  final officer = store.activeOfficerForPos(posName);
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.location_on_rounded,
-                            size: 16,
-                            color: dark ? const Color(0xFF38BDF8) : kToska),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(posName,
-                                  style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700)),
-                              Text(
-                                officer != null
-                                    ? 'Petugas saat ini: ${officer.name} (${officer.shift})'
-                                    : 'Belum ada jadwal petugas aktif',
-                                style: TextStyle(
-                                    fontSize: 11.5, color: mutedC(context)),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+        builder: (ctx, _) => SafeArea(
+          top: false,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(ctx).height * 0.78,
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  sectionHeading(ctx, 'Layanan Pos Satpam UNESA'),
+                  const SizedBox(height: 12),
+                  const HomeHoursCard(),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Titik Pos & Petugas Bertugas Saat Ini:',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: dark ? Colors.white : kSlateHeading,
                     ),
-                  );
-                }),
-            ],
+                  ),
+                  const SizedBox(height: 8),
+                  for (final posName in availablePos)
+                    Builder(builder: (context) {
+                      final officer = store.activeOfficerForPos(posName);
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.location_on_rounded,
+                                size: 16,
+                                color:
+                                dark ? const Color(0xFF38BDF8) : kToska),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(posName,
+                                      style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700)),
+                                  Text(
+                                    officer != null
+                                        ? 'Petugas saat ini: ${officer.name} (${officer.shift})'
+                                        : 'Belum ada jadwal petugas aktif',
+                                    style: TextStyle(
+                                        fontSize: 11.5,
+                                        color: mutedC(context)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -372,48 +431,55 @@ class _StudentHomeState extends State<StudentHome> {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Kolom Pencarian + Tombol Filter
+            // 1. Kolom Pencarian Oval Frosted Glass + Tombol Filter Bulat
             Row(
               children: [
                 Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: cardC(context),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: borderC(context)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black
-                              .withValues(alpha: dark ? 0.20 : 0.04),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
+                  child: FrostedGlass(
+                    borderRadius: 50,
+                    blur: 24,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: TextField(
                       controller: _searchCtrl,
                       onChanged: (v) => setState(() => _query = v),
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: dark ? Colors.white : kSlateHeading,
+                      ),
                       decoration: InputDecoration(
                         hintText: 'Cari dompet, kunci, KTM, tumbler...',
-                        hintStyle:
-                        TextStyle(color: mutedC(context), fontSize: 13),
-                        prefixIcon: Icon(Icons.search_rounded,
-                            color: toskaAccent, size: 22),
+                        hintStyle: TextStyle(
+                          color: dark
+                              ? Colors.white.withValues(alpha: 0.65)
+                              : kSlateHeading.withValues(alpha: 0.55),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: Icon(Icons.search_rounded,
+                              color: toskaAccent, size: 22),
+                        ),
                         suffixIcon: _query.isNotEmpty
-                            ? IconButton(
-                          icon: const Icon(Icons.close_rounded,
-                              size: 19),
-                          onPressed: () {
-                            _searchCtrl.clear();
-                            setState(() => _query = '');
-                          },
+                            ? Padding(
+                          padding: const EdgeInsets.only(right: 4),
+                          child: IconButton(
+                            icon: const Icon(Icons.close_rounded,
+                                size: 19),
+                            onPressed: () {
+                              _searchCtrl.clear();
+                              setState(() => _query = '');
+                            },
+                          ),
                         )
                             : null,
+                        filled: false,
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 13),
+                            horizontal: 14, vertical: 14),
                       ),
                     ),
                   ),
@@ -430,8 +496,7 @@ class _StudentHomeState extends State<StudentHome> {
                       style: IconButton.styleFrom(
                         backgroundColor:
                         dark ? const Color(0xFF0E7490) : kToska,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16)),
+                        shape: const CircleBorder(),
                       ),
                       onPressed: _openFilterSheet,
                       icon: const Icon(Icons.tune_rounded,
@@ -444,91 +509,12 @@ class _StudentHomeState extends State<StudentHome> {
 
             const SizedBox(height: 12),
 
-            // 2. Banner Ajakan "Lapor Sekarang"
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: dark ? const Color(0xFF132F3B) : kMintSoft,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: dark
-                      ? const Color(0xFF22B8CF).withValues(alpha: 0.30)
-                      : kToska.withValues(alpha: 0.22),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Lapor barang hilang atau ditemukan dengan mudah!',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: dark ? Colors.white : kNavyPrimary,
-                            height: 1.3,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        SizedBox(
-                          height: 34,
-                          child: ElevatedButton.icon(
-                            onPressed: () => widget.onGo(1),
-                            icon: const Icon(
-                                Icons.add_circle_outline_rounded,
-                                size: 16),
-                            label: const Text(
-                              'Lapor Sekarang',
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                              dark ? const Color(0xFF0E7490) : kToska,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: dark
-                          ? const Color(0xFF0E7490).withValues(alpha: 0.35)
-                          : Colors.white.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Icon(
-                      Icons.inventory_2_rounded,
-                      size: 28,
-                      color: toskaAccent,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            // 3. Status Layanan Pos Satpam
+            // 2. Status Layanan Pos Satpam
             HomePosStatusPill(onTap: () => _showPosInfoSheet(context)),
 
             const SizedBox(height: 18),
 
-            // 4. Grid Barang Terbaru
+            // 3. Grid Barang Terbaru
             Row(
               children: [
                 Expanded(
@@ -622,7 +608,7 @@ class _ReportHubState extends State<ReportHub> {
         required IconData icon,
         required String title,
         required String sub,
-        required Color accent,
+        required Color iconBg,
         required bool found,
       }) {
     final dark = isDark(c);
@@ -630,24 +616,20 @@ class _ReportHubState extends State<ReportHub> {
       child: TapScale(
         onTap: () => Navigator.push(c,
             MaterialPageRoute(builder: (_) => ReportFormScreen(found: found))),
-        child: Container(
+        child: EmeraldGlass(
+          borderRadius: 18,
           padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-            color: cardC(c),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: borderC(c)),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
+                  color: iconBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: accent, size: 22),
+                child: Icon(icon, color: Colors.white, size: 22),
               ),
               const SizedBox(height: 12),
               Text(
@@ -671,6 +653,58 @@ class _ReportHubState extends State<ReportHub> {
     );
   }
 
+  Widget _solidSegmentedTab(BuildContext context) {
+    final dark = isDark(context);
+    final pillBg = dark ? const Color(0xFF151E2D) : Colors.white;
+    final pillBorder =
+    dark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFDCE6F2);
+    final activeBg = dark ? const Color(0xFF0E7490) : kToska;
+
+    Widget tabBtn(String label) {
+      final selected = tab == label;
+      return Expanded(
+        child: GestureDetector(
+          onTap: () => setState(() => tab = label),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: selected ? activeBg : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                color: selected
+                    ? Colors.white
+                    : (dark ? Colors.white70 : kSlateSubLabel),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: pillBg,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: pillBorder),
+      ),
+      child: Row(
+        children: [
+          tabBtn('Laporan Saya'),
+          tabBtn('Klaim Saya'),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
@@ -679,7 +713,6 @@ class _ReportHubState extends State<ReportHub> {
       store.reports.where((r) => r.owner == store.email).toList();
       final myClaims =
       store.claims.where((c) => c.claimer == store.email).toList();
-      final dark = isDark(context);
 
       return _sheetPage(
         context,
@@ -703,7 +736,7 @@ class _ReportHubState extends State<ReportHub> {
                     icon: Icons.search_off_rounded,
                     title: 'Barang Hilang',
                     sub: 'Laporkan barangmu yang tercecer',
-                    accent: const Color(0xFFDC2626),
+                    iconBg: const Color(0xFFDC2626),
                     found: false,
                   ),
                   const SizedBox(width: 12),
@@ -712,7 +745,7 @@ class _ReportHubState extends State<ReportHub> {
                     icon: Icons.volunteer_activism_outlined,
                     title: 'Barang Temuan',
                     sub: 'Serahkan temuan ke pos satpam',
-                    accent: dark ? const Color(0xFF22B8CF) : kToska,
+                    iconBg: const Color(0xFF1D4ED8),
                     found: true,
                   ),
                 ],
@@ -720,10 +753,9 @@ class _ReportHubState extends State<ReportHub> {
             ),
             const SizedBox(height: 22),
             sectionHeading(context, 'Riwayat Aktivitas'),
-            const SizedBox(height: 10),
-            FilterChips(const ['Laporan Saya', 'Klaim Saya'], tab,
-                    (v) => setState(() => tab = v)),
             const SizedBox(height: 12),
+            _solidSegmentedTab(context),
+            const SizedBox(height: 14),
             if (tab == 'Laporan Saya') ...[
               if (mine.isEmpty)
                 Padding(
