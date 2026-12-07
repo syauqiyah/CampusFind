@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'auth_screens.dart';
 import 'core.dart';
 import 'device_notif.dart';
@@ -44,71 +45,32 @@ Future<void> main() async {
 TextTheme _buildCleanTextTheme(Brightness brightness) {
   final isDarkMode = brightness == Brightness.dark;
   final primaryText =
-  isDarkMode ? const Color(0xFFF8FAFC) : const Color(0xFF1E293B);
+  isDarkMode ? const Color(0xFFF1F5F9) : const Color(0xFF1E293B);
   final secondaryText =
-  isDarkMode ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+  isDarkMode ? const Color(0xFFA8B5C7) : const Color(0xFF5B6B80);
+
+  TextStyle gaya(double ukuran, FontWeight bobot, Color warna,
+      [double tinggi = 1.4]) {
+    return GoogleFonts.inter(
+      fontSize: ukuran,
+      fontWeight: bobot,
+      color: warna,
+      height: tinggi,
+    );
+  }
 
   return TextTheme(
-    headlineLarge: TextStyle(
-      fontSize: 24,
-      fontWeight: FontWeight.w700,
-      color: primaryText,
-      height: 1.25,
-    ),
-    headlineMedium: TextStyle(
-      fontSize: 20,
-      fontWeight: FontWeight.w700,
-      color: primaryText,
-      height: 1.3,
-    ),
-    titleLarge: TextStyle(
-      fontSize: 17,
-      fontWeight: FontWeight.w600,
-      color: primaryText,
-    ),
-    titleMedium: TextStyle(
-      fontSize: 15,
-      fontWeight: FontWeight.w600,
-      color: primaryText,
-    ),
-    titleSmall: TextStyle(
-      fontSize: 13.5,
-      fontWeight: FontWeight.w500,
-      color: primaryText,
-    ),
-    bodyLarge: TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w400,
-      color: primaryText,
-      height: 1.4,
-    ),
-    bodyMedium: TextStyle(
-      fontSize: 13,
-      fontWeight: FontWeight.w400,
-      color: secondaryText,
-      height: 1.4,
-    ),
-    bodySmall: TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w400,
-      color: secondaryText,
-      height: 1.35,
-    ),
-    labelLarge: TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
-      color: primaryText,
-    ),
-    labelMedium: TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w400,
-      color: secondaryText,
-    ),
-    labelSmall: TextStyle(
-      fontSize: 11,
-      fontWeight: FontWeight.w400,
-      color: secondaryText,
-    ),
+    headlineLarge: gaya(24, FontWeight.w700, primaryText, 1.25),
+    headlineMedium: gaya(20, FontWeight.w700, primaryText, 1.3),
+    titleLarge: gaya(18, FontWeight.w600, primaryText, 1.3),
+    titleMedium: gaya(16, FontWeight.w600, primaryText, 1.35),
+    titleSmall: gaya(14, FontWeight.w600, primaryText),
+    bodyLarge: gaya(16, FontWeight.w400, primaryText, 1.5),
+    bodyMedium: gaya(14, FontWeight.w400, primaryText, 1.5),
+    bodySmall: gaya(12, FontWeight.w400, secondaryText),
+    labelLarge: gaya(14, FontWeight.w600, primaryText),
+    labelMedium: gaya(12, FontWeight.w500, secondaryText),
+    labelSmall: gaya(12, FontWeight.w500, secondaryText),
   );
 }
 
@@ -125,6 +87,7 @@ class CampusFindApp extends StatelessWidget {
       listenable: settings,
       builder: (context, _) {
         final bool dark = settings.mode == ThemeMode.dark;
+        final interFontFamily = GoogleFonts.inter().fontFamily;
 
         return MaterialApp(
           title: 'CampusFind UNESA',
@@ -133,6 +96,7 @@ class CampusFindApp extends StatelessWidget {
           theme: ThemeData(
             useMaterial3: true,
             brightness: Brightness.light,
+            fontFamily: interFontFamily,
             textTheme: _buildCleanTextTheme(Brightness.light),
             colorScheme: ColorScheme.fromSeed(
               seedColor: kToska,
@@ -142,16 +106,16 @@ class CampusFindApp extends StatelessWidget {
               brightness: Brightness.light,
             ),
             scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-            appBarTheme: const AppBarTheme(
+            appBarTheme: AppBarTheme(
               backgroundColor: Colors.white,
               foregroundColor: kNavyPrimary,
               elevation: 0,
               scrolledUnderElevation: 0.5,
               surfaceTintColor: Colors.transparent,
               centerTitle: false,
-              titleTextStyle: TextStyle(
+              titleTextStyle: GoogleFonts.inter(
                 color: kNavyPrimary,
-                fontSize: 16.5,
+                fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -177,6 +141,7 @@ class CampusFindApp extends StatelessWidget {
           darkTheme: ThemeData(
             useMaterial3: true,
             brightness: Brightness.dark,
+            fontFamily: interFontFamily,
             textTheme: _buildCleanTextTheme(Brightness.dark),
             colorScheme: ColorScheme.fromSeed(
               seedColor: const Color(0xFF22B8CF),
@@ -186,16 +151,16 @@ class CampusFindApp extends StatelessWidget {
               brightness: Brightness.dark,
             ),
             scaffoldBackgroundColor: const Color(0xFF0B1120),
-            appBarTheme: const AppBarTheme(
-              backgroundColor: Color(0xFF0F172A),
+            appBarTheme: AppBarTheme(
+              backgroundColor: const Color(0xFF0F172A),
               foregroundColor: Colors.white,
               elevation: 0,
               scrolledUnderElevation: 0.5,
               surfaceTintColor: Colors.transparent,
               centerTitle: false,
-              titleTextStyle: TextStyle(
+              titleTextStyle: GoogleFonts.inter(
                 color: Colors.white,
-                fontSize: 16.5,
+                fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -223,7 +188,9 @@ class CampusFindApp extends StatelessWidget {
             final mq = MediaQuery.of(context);
             return MediaQuery(
               data: mq.copyWith(
-                textScaler: TextScaler.linear(settings.fontScale),
+                textScaler: TextScaler.linear(
+                  mq.textScaler.scale(1.0) * settings.fontScale,
+                ),
               ),
               child: AnnotatedRegion<SystemUiOverlayStyle>(
                 value: SystemUiOverlayStyle(

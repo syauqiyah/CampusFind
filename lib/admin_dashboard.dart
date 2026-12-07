@@ -33,6 +33,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   int _selectedView = 0;
   String _searchQuery = '';
   List<String> _extraPosts = [];
+  bool _addingPos = false;
 
   final _satpamFormKey = GlobalKey<FormState>();
   final _satpamIdC = TextEditingController();
@@ -184,9 +185,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Future<void> _addCampusPos() async {
+    if (_addingPos) return;
     final rawName = _newPosC.text.trim();
     if (rawName.isEmpty) {
-      _showToast('Nama Pos Satpam tidak boleh kosong!');
+      _showToast('Isi Nama Pos Baru terlebih dahulu!');
       return;
     }
     final existingAll = _allPosList.map((e) => e.toLowerCase()).toSet();
@@ -194,31 +196,40 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       _showToast('Pos "$rawName" sudah terdaftar!');
       return;
     }
-    final areaNote = _newPosAreaC.text.trim();
-    final docId = rawName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+    setState(() => _addingPos = true);
+    try {
+      final areaNote = _newPosAreaC.text.trim();
+      final docId = rawName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
 
-    await _db.collection('campus_posts').doc(docId).set({
-      'name': rawName,
-      'area': areaNote.isEmpty ? 'Area Kampus UNESA' : areaNote,
-      'active': true,
-      'createdBy': widget.adminEmail,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+      await _db.collection('campus_posts').doc(docId).set({
+        'name': rawName,
+        'area': areaNote.isEmpty ? 'Area Kampus UNESA' : areaNote,
+        'active': true,
+        'createdBy': widget.adminEmail,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
 
-    setState(() {
-      _extraPosts = [..._extraPosts, rawName];
-    });
+      if (!mounted) return;
+      setState(() {
+        _extraPosts = [..._extraPosts, rawName];
+        _satpamPos ??= rawName;
+      });
 
-    store.notify(
-      widget.adminEmail,
-      'system',
-      'Pos Satpam Baru Ditambahkan',
-      'Admin Supervisor menambahkan titik layanan baru: $rawName.',
-    );
+      store.notify(
+        widget.adminEmail,
+        'system',
+        'Pos Satpam Baru Ditambahkan',
+        'Admin Supervisor menambahkan titik layanan baru: $rawName.',
+      );
 
-    _newPosC.clear();
-    _newPosAreaC.clear();
-    _showToast('Pos "$rawName" berhasil ditambahkan!');
+      _newPosC.clear();
+      _newPosAreaC.clear();
+      _showToast('Pos "$rawName" berhasil ditambahkan!');
+    } catch (e) {
+      _showToast('Gagal menyimpan pos: $e');
+    } finally {
+      if (mounted) setState(() => _addingPos = false);
+    }
   }
 
   Future<void> _deleteCampusPos(String docId, String posName) async {
@@ -2012,9 +2023,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   ),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: _kNavyMain,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 15),
+                      backgroundColor: _kToskaMain, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
                     ),
@@ -2668,5 +2677,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     );
   }
 }
+
 
 
