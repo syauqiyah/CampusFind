@@ -1022,9 +1022,36 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = isDark(context);
+    if (text == 'Ditemukan' || text == 'Hilang') {
+      final isFound = text == 'Ditemukan';
+      final statusTextColor = isFound
+          ? (dark ? const Color(0xFF34D399) : const Color(0xFF059669))
+          : (dark ? const Color(0xFFF87171) : const Color(0xFFDC2626));
+      final statusBgColor = isFound
+          ? (dark ? const Color(0xFF064E3B).withValues(alpha: 0.45) : const Color(0xFFECFDF5))
+          : (dark ? const Color(0xFF7F1D1D).withValues(alpha: 0.45) : const Color(0xFFFEF2F2));
+
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: statusBgColor,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: statusTextColor,
+            fontSize: 10.5,
+            fontWeight: FontWeight.w600,
+            height: 1.0,
+          ),
+        ),
+      );
+    }
+
     final c = switch (text) {
-      'Ditemukan' || stActive || 'Disetujui' => kEmeraldSolid,
-      'Hilang' || stRejected || 'Ditolak' => Colors.red.shade600,
+      stActive || 'Disetujui' => kEmeraldSolid,
+      stRejected || 'Ditolak' => Colors.red.shade600,
       stWait || 'Menunggu' => Colors.amber.shade800,
       _ => kSlateSubLabel,
     };
@@ -1150,126 +1177,112 @@ class ItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = isDark(context);
     final isFound = r.type == ReportType.ditemukan;
-    final badgeBg = isFound
-        ? (dark ? const Color(0xFF0E7490) : kEmeraldSolid)
-        : (dark ? const Color(0xFFB91C1C) : const Color(0xFFDC2626));
+    final statusText = isFound ? 'Ditemukan' : 'Hilang';
+    final statusTextColor = isFound
+        ? (dark ? const Color(0xFF34D399) : const Color(0xFF059669))
+        : (dark ? const Color(0xFFF87171) : const Color(0xFFDC2626));
+    final statusBgColor = isFound
+        ? (dark ? const Color(0xFF064E3B).withValues(alpha: 0.45) : const Color(0xFFECFDF5))
+        : (dark ? const Color(0xFF7F1D1D).withValues(alpha: 0.45) : const Color(0xFFFEF2F2));
 
     return TapScale(
       onTap: onTap,
       child: EmeraldGlass(
         borderRadius: 18,
-        child:
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: ClipRRect(
-              borderRadius:
-              const BorderRadius.vertical(top: Radius.circular(17)),
-              child: Stack(fit: StackFit.expand, children: [
-                ReportPhoto(r, iconSize: 40),
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 9, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: badgeBg,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: dark
-                            ? Colors.white.withValues(alpha: 0.28)
-                            : Colors.white.withValues(alpha: 0.85),
-                        width: 1.1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.25),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          isFound
-                              ? Icons.check_circle_rounded
-                              : Icons.search_off_rounded,
-                          size: 11.5,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          r.typeLabel,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.2,
-                            height: 1.0,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(17)),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ReportPhoto(r, iconSize: 40),
+                    if (r.status == stDone)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: dark ? const Color(0xFF0F172A) : const Color(0xFF1E293B),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.4),
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            r.status,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              height: 1.0,
+                            ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
+                      ),
+                  ],
                 ),
-                if (r.status == stDone)
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: dark
-                            ? const Color(0xFF0F172A)
-                            : const Color(0xFF1E293B),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.4),
-                          width: 1,
-                        ),
-                      ),
-                      child: Text(
-                        r.status,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          height: 1.0,
-                        ),
-                      ),
-                    ),
-                  ),
-              ]),
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-            child: Column(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(r.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 13)),
+                  // Soft Pill Status Badge
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: statusBgColor,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      statusText,
+                      style: TextStyle(
+                        color: statusTextColor,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        height: 1.0,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    r.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
                   const SizedBox(height: 3),
-                  Row(children: [
-                    Icon(Icons.local_police_outlined,
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.local_police_outlined,
                         size: 12,
-                        color: dark ? _kDarkToska : kEmeraldSolid),
-                    const SizedBox(width: 3),
-                    Expanded(
-                        child: Text(r.pos,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: mutedC(context)))),
-                  ]),
+                        color: dark ? _kDarkToska : kEmeraldSolid,
+                      ),
+                      const SizedBox(width: 3),
+                      Expanded(
+                        child: Text(
+                          r.pos,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: mutedC(context),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 2),
                   Row(children: [
                     Icon(Icons.calendar_today_outlined,

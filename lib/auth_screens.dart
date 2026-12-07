@@ -963,41 +963,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Widget _benefitRow(BuildContext context, IconData icon, String text) {
-    final dark = isDark(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        children: [
-          Container(
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(
-              color: dark ? const Color(0xFF132F3B) : kMintSoft,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              icon,
-              size: 15,
-              color: dark ? const Color(0xFF38BDF8) : _kToskaMain,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w500,
-                color: dark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final g = widget.guard;
@@ -1081,66 +1046,50 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  _benefitRow(context, Icons.edit_note_rounded,
-                      'Buat laporan barang hilang & temuan dengan cepat'),
-                  _benefitRow(context, Icons.auto_awesome_rounded,
-                      'Notifikasi otomatis jika barang yang cocok ditemukan'),
-                  _benefitRow(context, Icons.qr_code_scanner_rounded,
-                      'Verifikasi & klaim aman melalui QR Pos Satpam'),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 18),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 240),
                     child: loading
                         ? const Padding(
-                      key: ValueKey('loading'),
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      child: Center(
-                          child: CircularProgressIndicator(color: _kToskaMain)),
-                    )
+                            key: ValueKey('loading'),
+                            padding: EdgeInsets.symmetric(vertical: 10),
+                            child: Center(
+                              child: CircularProgressIndicator(color: _kToskaMain),
+                            ),
+                          )
                         : SizedBox(
-                      key: const ValueKey('btn_google_login'),
-                      height: 50,
-                      child: ElevatedButton.icon(
-                        onPressed: _signInWithGoogle,
-                        icon: const Icon(Icons.login_rounded, size: 20),
-                        label: const Text(
-                          'Pilih Akun Google UNESA',
-                          style: TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w700,
+                            key: const ValueKey('btn_google_login'),
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton(
+                              onPressed: _signInWithGoogle,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor:
+                                    dark ? const Color(0xFF0E7490) : _kToskaMain,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              child: const Text(
+                                'Masuk Akun Google UNESA',
+                                style: TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                          dark ? const Color(0xFF0E7490) : _kToskaMain,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                      ),
-                    ),
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.verified_user_outlined,
-                          size: 14, color: mutedC(context)),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          'Terhubung otomatis dengan identitas mahasiswa UNESA',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: mutedC(context),
-                          ),
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 14),
+                  Text(
+                    'Terhubung otomatis dengan identitas mahasiswa UNESA',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: mutedC(context),
+                    ),
                   ),
                 ],
               ),
@@ -1181,7 +1130,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     'Username / ID Petugas',
                     'Contoh: SATPAM01',
                     controller: idC,
-                    icon: Icons.badge_outlined,
                     keyboard: TextInputType.emailAddress,
                     helper: 'ID Petugas diterbitkan oleh Admin Supervisor',
                     validator: (v) {
@@ -1199,7 +1147,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: InputDecoration(
                       hintText: 'Masukkan password petugas pos',
                       hintStyle: const TextStyle(fontSize: 13),
-                      prefixIcon: const Icon(Icons.lock_outline_rounded, size: 18),
                       suffixIcon: IconButton(
                         icon: Icon(
                             hide ? Icons.visibility_off_rounded : Icons.visibility_rounded,
@@ -1233,16 +1180,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       key: const ValueKey('btn_satpam_login'),
                       width: double.infinity,
                       height: 50,
-                      child: ElevatedButton.icon(
+                      child: ElevatedButton(
                         onPressed: _login,
-                        icon: const Icon(Icons.verified_user_rounded, size: 19),
-                        label: const Text(
-                          'Masuk',
-                          style: TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor:
                           dark ? const Color(0xFF1E3A8A) : _kNavyUnesa,
@@ -1252,25 +1191,27 @@ class _LoginScreenState extends State<LoginScreen> {
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
+                        child: const Text(
+                          'Masuk',
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.shield_outlined, size: 14, color: mutedC(context)),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          'Hanya untuk petugas keamanan UNESA yang terotorisasi',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: mutedC(context),
-                          ),
-                        ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      'Hanya untuk petugas keamanan UNESA yang terotorisasi',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: mutedC(context),
                       ),
-                    ],
+                    ),
                   ),
                 ],
               ),
