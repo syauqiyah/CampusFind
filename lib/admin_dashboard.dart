@@ -98,21 +98,40 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   void _showToast(String msg) {
     if (!mounted) return;
+    final isError = msg.toLowerCase().contains('gagal') ||
+        msg.toLowerCase().contains('wajib') ||
+        msg.toLowerCase().contains('sudah terdaftar') ||
+        msg.toLowerCase().contains('isi nama');
+    ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(msg, style: const TextStyle(fontWeight: FontWeight.w600)),
-        backgroundColor: _kNavyMain,
+        content: Row(
+          children: [
+            Icon(
+              isError ? Icons.error_outline_rounded : Icons.check_circle_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                msg,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: isError ? const Color(0xFFDC2626) : const Color(0xFF0F766E),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
-  }
-
-  Future<bool> _resolveShiftConflictIfAny({
-    required String posName,
-    required String shiftStr,
-    String? excludeOfficerId,
-  }) async {
+  } async {
     final snap = await _db
         .collection('satpam_officers')
         .where('post', isEqualTo: posName)
@@ -693,15 +712,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       builder: (context, _) {
         final dark = settings.mode == ThemeMode.dark;
         final bgColor =
-            dark ? const Color(0xFF0A111E) : const Color(0xFFF4F7FB);
-        final cardColor = dark ? const Color(0xFF111D30) : Colors.white;
+            dark ? const Color(0xFF0B1220) : const Color(0xFFEEF2F6);
+        final cardColor = dark ? const Color(0xFF131E32) : Colors.white;
         final inputFillColor =
-            dark ? const Color(0xFF16253D) : const Color(0xFFF8FAFC);
+            dark ? const Color(0xFF1B2A44) : const Color(0xFFF1F5F9);
         final textColor =
-            dark ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A);
-        final mutedColor = dark ? Colors.white60 : Colors.black54;
+            dark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
+        final mutedColor = dark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
         final borderColor =
-            dark ? const Color(0xFF1E3250) : const Color(0xFFDCE6F2);
+            dark ? const Color(0xFF263859) : const Color(0xFFCBD5E1);
         final isDesktop = MediaQuery.of(context).size.width >= 960;
 
         final reports = store.reports;
@@ -725,7 +744,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             inputDecorationTheme: InputDecorationTheme(
               filled: true,
               fillColor: inputFillColor,
-              labelStyle: TextStyle(color: mutedColor, fontSize: 13),
+              labelStyle: TextStyle(color: textColor.withValues(alpha: 0.8), fontSize: 13, fontWeight: FontWeight.w600),
               hintStyle: TextStyle(color: mutedColor, fontSize: 13),
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -2677,6 +2696,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     );
   }
 }
+
+
 
 
 
