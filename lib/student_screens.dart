@@ -2287,13 +2287,6 @@ class NotificationsScreen extends StatefulWidget {
 class _NotificationsScreenState extends State<NotificationsScreen> {
   String f = 'Semua';
 
-  (IconData, Color) _style(String t) => switch (t) {
-    'match' => (Icons.auto_awesome_rounded, Colors.amber.shade800),
-    'verified' => (Icons.verified_rounded, kToska),
-    'claim' => (Icons.how_to_reg_rounded, kNavyPrimary),
-    _ => (Icons.notifications_none_rounded, kSlateSubLabel),
-  };
-
   @override
   Widget build(BuildContext context) => Scaffold(
     body: ListenableBuilder(
@@ -2304,6 +2297,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         final all =
         store.notifs.where((n) => n.owner == store.email).toList();
         final list = all.where((n) => f == 'Semua' || !n.read).toList();
+
+        final cardBg = dark ? const Color(0xFF1E293B) : Colors.white;
+        final cardBorder = dark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1.0)
+            : Border.all(color: const Color(0xFFE2E8F0), width: 1.0);
+        final titleColor = dark ? Colors.white : const Color(0xFF0F172A);
+        final messageColor = dark ? const Color(0xFFCBD5E1) : const Color(0xFF475569);
+        final timeColor = dark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
 
         return _sheetPage(
           context,
@@ -2346,134 +2347,131 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
               const SizedBox(height: 10),
               FilterChips(const ['Semua', 'Belum dibaca'], f,
-                      (v) => setState(() => f = v)),
-              const SizedBox(height: 12),
+                  (v) => setState(() => f = v)),
+              const SizedBox(height: 14),
               if (list.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 48),
                   child: Center(
-                      child: Text('Belum ada notifikasi',
-                          style: TextStyle(color: mutedC(context)))),
+                    child: Text(
+                      'Belum ada notifikasi',
+                      style: TextStyle(color: mutedC(context)),
+                    ),
+                  ),
                 )
               else
-                Container(
-                  decoration: BoxDecoration(
-                    color: cardC(context),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: borderC(context)),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < list.length; i++) ...[
-                        if (i > 0)
-                          Divider(
-                              height: 1,
-                              indent: 64,
-                              color: borderC(context)),
-                        Material(
-                          color: list[i].read
-                              ? Colors.transparent
-                              : toskaAccent.withValues(
-                              alpha: dark ? 0.14 : 0.06),
-                          child: InkWell(
-                            onTap: () {
-                              final n = list[i];
-                              store.markRead(n);
-                              if (n.type == 'match' &&
-                                  n.matchIds.isNotEmpty) {
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (_) => MatchScreen(n)));
-                              } else if (n.reportId != null) {
-                                final r = store.find(n.reportId!);
-                                if (r != null) openReport(context, r);
-                              }
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 13),
-                              child: Row(
-                                crossAxisAlignment:
-                                CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    width: 38,
-                                    height: 38,
-                                    decoration: BoxDecoration(
-                                      color: _style(list[i].type)
-                                          .$2
-                                          .withValues(alpha: 0.12),
-                                      borderRadius:
-                                      BorderRadius.circular(11),
+                Column(
+                  children: [
+                    for (final item in list) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: cardBg,
+                            borderRadius: BorderRadius.circular(14),
+                            border: !item.read
+                                ? Border.all(
+                                    color: toskaAccent.withValues(alpha: 0.5),
+                                    width: 1.2,
+                                  )
+                                : cardBorder,
+                            boxShadow: dark
+                                ? null
+                                : [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.03),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
                                     ),
-                                    child: Icon(_style(list[i].type).$1,
-                                        color: _style(list[i].type).$2,
-                                        size: 20),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                list[i].title,
-                                                style: TextStyle(
-                                                  fontWeight: list[i].read
-                                                      ? FontWeight.w700
-                                                      : FontWeight.w800,
-                                                  fontSize: 13.5,
-                                                  color: dark
-                                                      ? Colors.white
-                                                      : kSlateHeading,
-                                                ),
+                                  ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: () {
+                                  store.markRead(item);
+                                  if (item.type == 'match' &&
+                                      item.matchIds.isNotEmpty) {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => MatchScreen(item),
+                                      ),
+                                    );
+                                  } else if (item.reportId != null) {
+                                    final r = store.find(item.reportId!);
+                                    if (r != null) openReport(context, r);
+                                  }
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      // Top Row: Title + Unread Indicator & Time
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          if (!item.read) ...[
+                                            Container(
+                                              width: 7,
+                                              height: 7,
+                                              margin: const EdgeInsets.only(
+                                                  right: 7),
+                                              decoration: BoxDecoration(
+                                                color: toskaAccent,
+                                                shape: BoxShape.circle,
                                               ),
                                             ),
-                                            const SizedBox(width: 6),
-                                            Text(
-                                              ago(list[i].time),
-                                              style: TextStyle(
-                                                  fontSize: 10.5,
-                                                  color: mutedC(context)),
-                                            ),
-                                            if (!list[i].read) ...[
-                                              const SizedBox(width: 6),
-                                              Container(
-                                                width: 7,
-                                                height: 7,
-                                                decoration: BoxDecoration(
-                                                  color: toskaAccent,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                              ),
-                                            ],
                                           ],
-                                        ),
-                                        const SizedBox(height: 3),
-                                        Text(
-                                          list[i].message,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: mutedC(context),
-                                            height: 1.38,
+                                          Expanded(
+                                            child: Text(
+                                              item.title,
+                                              style: TextStyle(
+                                                fontSize: 14.5,
+                                                fontWeight: item.read
+                                                    ? FontWeight.w600
+                                                    : FontWeight.w700,
+                                                color: titleColor,
+                                                letterSpacing: -0.2,
+                                              ),
+                                            ),
                                           ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            ago(item.time),
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: timeColor,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 6),
+                                      // Bottom Message Text
+                                      Text(
+                                        item.message,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: messageColor,
+                                          height: 1.45,
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ],
+                      ),
                     ],
-                  ),
+                  ],
                 ),
             ],
           ),

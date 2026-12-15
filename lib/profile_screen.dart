@@ -137,31 +137,30 @@ class ProfileScreen extends StatelessWidget {
   );
 
   Widget _menuItem(
-      BuildContext context, {
-        required IconData icon,
-        required String label,
-        required VoidCallback onTap,
-        Color? color,
-      }) {
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    Color? color,
+  }) {
     final dark = isDark(context);
-    final textColor = color ?? (dark ? Colors.white : kSlateHeading);
-    final iconColor =
-        color ?? (dark ? const Color(0xFFCBD5E1) : kSlateSubLabel);
+    final textColor =
+        color ?? (dark ? const Color(0xFFF1F5F9) : const Color(0xFF1E293B));
+    final iconColor = color ?? (dark ? const Color(0xFF38BDF8) : kToska);
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: iconColor),
-            const SizedBox(width: 18),
+            Icon(icon, size: 21, color: iconColor),
+            const SizedBox(width: 14),
             Expanded(
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 14.5,
                   fontWeight: FontWeight.w600,
                   color: textColor,
                 ),
@@ -170,7 +169,7 @@ class ProfileScreen extends StatelessWidget {
             Icon(
               Icons.chevron_right_rounded,
               size: 20,
-              color: mutedC(context),
+              color: color ?? (dark ? Colors.white38 : const Color(0xFF94A3B8)),
             ),
           ],
         ),
@@ -184,7 +183,14 @@ class ProfileScreen extends StatelessWidget {
     builder: (context, _) {
       final dark = isDark(context);
       final bgColor =
-      dark ? const Color(0xFF09111E) : const Color(0xFFF1F5F9);
+          dark ? const Color(0xFF09111E) : const Color(0xFFF1F5F9);
+      final cardBg = dark ? const Color(0xFF1E293B) : Colors.white;
+      final cardBorder = dark
+          ? Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1.0)
+          : Border.all(color: const Color(0xFFE2E8F0), width: 1.0);
+      final dividerColor = dark
+          ? Colors.white.withValues(alpha: 0.08)
+          : const Color(0xFFF1F5F9);
       final contactSubtitle = store.guard
           ? '${store.email} • ${store.guardPos}'
           : store.email;
@@ -219,9 +225,9 @@ class ProfileScreen extends StatelessWidget {
                       top: Radius.circular(28)),
                 ),
                 padding: EdgeInsets.fromLTRB(
+                  20,
                   22,
-                  22,
-                  22,
+                  20,
                   120 + MediaQuery.viewPaddingOf(context).bottom,
                 ),
                 child: Column(
@@ -267,64 +273,125 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 20),
 
-                    // Daftar Menu Utama (Seragam Bahasa Indonesia)
-                    _menuItem(
-                      context,
-                      icon: Icons.person_outline_rounded,
-                      label: 'Profil Saya',
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) =>
-                            const MyProfileDetailScreen()),
+                    // 1. Kartu Menu Utama
+                    Container(
+                      decoration: BoxDecoration(
+                        color: cardBg,
+                        borderRadius: BorderRadius.circular(16),
+                        border: cardBorder,
+                        boxShadow: dark
+                            ? null
+                            : [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.03),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Column(
+                          children: [
+                            _menuItem(
+                              context,
+                              icon: Icons.person_outline_rounded,
+                              label: 'Profil Saya',
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const MyProfileDetailScreen(),
+                                ),
+                              ),
+                            ),
+                            Divider(
+                              height: 1,
+                              thickness: 0.8,
+                              indent: 52,
+                              endIndent: 16,
+                              color: dividerColor,
+                            ),
+                            _menuItem(
+                              context,
+                              icon: Icons.settings_outlined,
+                              label: 'Pengaturan',
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const ProfileSettingsScreen(),
+                                ),
+                              ),
+                            ),
+                            Divider(
+                              height: 1,
+                              thickness: 0.8,
+                              indent: 52,
+                              endIndent: 16,
+                              color: dividerColor,
+                            ),
+                            _menuItem(
+                              context,
+                              icon: Icons.menu_book_outlined,
+                              label: 'Tutorial Penggunaan Aplikasi',
+                              onTap: () {
+                                if (onGoBeranda != null) {
+                                  onGoBeranda!();
+                                }
+                                WidgetsBinding.instance.addPostFrameCallback((_) {
+                                  CoachMarkTutorial.show(context, fromProfile: true);
+                                });
+                              },
+                            ),
+                            Divider(
+                              height: 1,
+                              thickness: 0.8,
+                              indent: 52,
+                              endIndent: 16,
+                              color: dividerColor,
+                            ),
+                            _menuItem(
+                              context,
+                              icon: Icons.info_outline_rounded,
+                              label: 'Tentang Aplikasi',
+                              onTap: () => _about(context),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    _menuItem(
-                      context,
-                      icon: Icons.settings_outlined,
-                      label: 'Pengaturan',
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) =>
-                            const ProfileSettingsScreen()),
+
+                    const SizedBox(height: 14),
+
+                    // 2. Kartu Tombol Keluar Terpisah
+                    Container(
+                      decoration: BoxDecoration(
+                        color: cardBg,
+                        borderRadius: BorderRadius.circular(16),
+                        border: cardBorder,
+                        boxShadow: dark
+                            ? null
+                            : [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.03),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                       ),
-                    ),
-                    _menuItem(
-                      context,
-                      icon: Icons.menu_book_outlined,
-                      label: 'Tutorial Penggunaan Aplikasi',
-                      onTap: () {
-                        if (onGoBeranda != null) {
-                          onGoBeranda!();
-                        }
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          CoachMarkTutorial.show(context, fromProfile: true);
-                        });
-                      },
-                    ),
-                    _menuItem(
-                      context,
-                      icon: Icons.info_outline_rounded,
-                      label: 'Tentang Aplikasi',
-                      onTap: () => _about(context),
-                    ),
-
-                    const SizedBox(height: 10),
-                    Divider(height: 1, color: borderC(context)),
-                    const SizedBox(height: 10),
-
-                    // Tombol Keluar
-                    _menuItem(
-                      context,
-                      icon: Icons.logout_rounded,
-                      label: 'Keluar',
-                      color: dark
-                          ? const Color(0xFFF87171)
-                          : const Color(0xFFDC2626),
-                      onTap: () => _logout(context),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: _menuItem(
+                          context,
+                          icon: Icons.logout_rounded,
+                          label: 'Keluar',
+                          color: dark
+                              ? const Color(0xFFF87171)
+                              : const Color(0xFFDC2626),
+                          onTap: () => _logout(context),
+                        ),
+                      ),
                     ),
                   ],
                 ),
