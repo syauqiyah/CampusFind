@@ -41,7 +41,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   String? _satpamPos;
   String _selectedShiftPreset = _shiftPresets[0];
   final _satpamShiftC =
-      TextEditingController(text: 'Shift Pagi (07.00 - 14.00 WIB)');
+  TextEditingController(text: 'Shift Pagi (07.00 - 14.00 WIB)');
 
   final _newPosC = TextEditingController();
   final _newPosAreaC = TextEditingController();
@@ -92,7 +92,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     Navigator.pushAndRemoveUntil(
       context,
       smoothRoute(const ChooseLoginScreen()),
-      (r) => false,
+          (r) => false,
     );
   }
 
@@ -125,13 +125,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
           ],
         ),
-        backgroundColor: isError ? const Color(0xFFDC2626) : const Color(0xFF0F766E),
+        backgroundColor:
+        isError ? const Color(0xFFDC2626) : const Color(0xFF0F766E),
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
-  } async {
+  }
+
+  Future<bool> _resolveShiftConflictIfAny({
+    required String posName,
+    required String shiftStr,
+    String? excludeOfficerId,
+  }) async {
     final snap = await _db
         .collection('satpam_officers')
         .where('post', isEqualTo: posName)
@@ -218,7 +225,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     setState(() => _addingPos = true);
     try {
       final areaNote = _newPosAreaC.text.trim();
-      final docId = rawName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+      final docId =
+      rawName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
 
       await _db.collection('campus_posts').doc(docId).set({
         'name': rawName,
@@ -309,13 +317,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Future<void> _openEditOfficerShiftDialog(
-    String docId,
-    Map<String, dynamic> data,
-    Color cardColor,
-    Color textColor,
-    Color mutedColor,
-    Color borderColor,
-  ) async {
+      String docId,
+      Map<String, dynamic> data,
+      Color cardColor,
+      Color textColor,
+      Color mutedColor,
+      Color borderColor,
+      ) async {
     final availablePos = _allPosList;
     String editPos = (data['post'] as String?) ?? availablePos.first;
     if (!availablePos.contains(editPos)) {
@@ -379,14 +387,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   style: TextStyle(color: textColor, fontSize: 13),
                   items: availablePos
                       .map((p) => DropdownMenuItem(
-                          value: p,
-                          child: Text(p, style: TextStyle(color: textColor))))
+                      value: p,
+                      child: Text(p, style: TextStyle(color: textColor))))
                       .toList(),
                   onChanged: (v) {
                     if (v != null) setDialogState(() => editPos = v);
                   },
                   decoration:
-                      const InputDecoration(labelText: 'Penempatan Pos Jaga'),
+                  const InputDecoration(labelText: 'Penempatan Pos Jaga'),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -481,8 +489,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           : 'ID Satpam Dinonaktifkan ($docId)',
       'Status petugas $name ($docId) diubah oleh Admin Supervisor.',
     );
-    _showToast(
-        !currentActive ? 'Akun $docId diaktifkan' : 'Akun $docId dinonaktifkan');
+    _showToast(!currentActive
+        ? 'Akun $docId diaktifkan'
+        : 'Akun $docId dinonaktifkan');
   }
 
   Future<void> _toggleStudentBlock(
@@ -501,10 +510,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           : 'Blokir Akun Mahasiswa Dibuka',
       'Akun $email ${!currentBlocked ? "dibekukan" : "dipulihkan"} oleh Admin Supervisor.',
     );
-    _showToast(!currentBlocked ? 'Akun $email dibekukan' : 'Blokir $email dibuka');
+    _showToast(
+        !currentBlocked ? 'Akun $email dibekukan' : 'Blokir $email dibuka');
   }
 
-  void _openItemAuditModal(Report r, List<Map<String, dynamic>> guardsAtPos) {
+  void _openItemAuditModal(Report r, List<dynamic> guardsAtPos) {
     final relatedClaims = store.claimsOf(r.id);
     final approvedClaim =
         relatedClaims.where((c) => c.status == 'Disetujui').firstOrNull;
@@ -515,11 +525,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final guardSummary = guardsAtPos.isEmpty
         ? 'Belum ada petugas aktif terdaftar di ${r.pos}'
         : guardsAtPos.map((g) {
-            final shift = (g['shift'] as String?) ?? 'Shift Reguler';
-            final isNow = isShiftActiveNow(shift);
-            final tag = isNow ? ' [● BERTUGAS SEKARANG]' : '';
-            return '${g['name']} (${g['id']}) • $shift$tag';
-          }).join('\n');
+      final shift = (g['shift'] as String?) ?? 'Shift Reguler';
+      final isNow = isShiftActiveNow(shift);
+      final tag = isNow ? ' [● BERTUGAS SEKARANG]' : '';
+      return '${g['name']} (${g['id']}) • $shift$tag';
+    }).join('\n');
 
     showDialog(
       context: context,
@@ -538,7 +548,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 children: [
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
                       color: _kToskaMain.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
@@ -679,11 +689,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         alerts.add({
           'severity': 'high',
           'category':
-              'Sengketa Klaim Ganda (${uniqueClaimers.length} Mahasiswa)',
+          'Sengketa Klaim Ganda (${uniqueClaimers.length} Mahasiswa)',
           'title': '${r.name} (${r.id})',
           'post': r.pos,
           'detail':
-              'Terdapat ${uniqueClaimers.length} mahasiswa berbeda mengajukan klaim pada barang yang sama (${uniqueClaimers.join(", ")}). Periksa detail rahasia & akun indikasi spam.',
+          'Terdapat ${uniqueClaimers.length} mahasiswa berbeda mengajukan klaim pada barang yang sama (${uniqueClaimers.join(", ")}). Periksa detail rahasia & akun indikasi spam.',
         });
       }
     }
@@ -698,13 +708,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             'title': '${r.name} (${r.id})',
             'post': r.pos,
             'detail':
-                'Disimpan di ${r.pos} sejak ${fmtDate(r.date)} ($days hari belum diambil pemilik). Koordinasikan pengumuman dengan fakultas.',
+            'Disimpan di ${r.pos} sejak ${fmtDate(r.date)} ($days hari belum diambil pemilik). Koordinasikan pengumuman dengan fakultas.',
           });
         }
       }
     }
     return alerts;
   }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -712,15 +723,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       builder: (context, _) {
         final dark = settings.mode == ThemeMode.dark;
         final bgColor =
-            dark ? const Color(0xFF0B1220) : const Color(0xFFEEF2F6);
+        dark ? const Color(0xFF0B1220) : const Color(0xFFEEF2F6);
         final cardColor = dark ? const Color(0xFF131E32) : Colors.white;
         final inputFillColor =
-            dark ? const Color(0xFF1B2A44) : const Color(0xFFF1F5F9);
+        dark ? const Color(0xFF1B2A44) : const Color(0xFFF1F5F9);
         final textColor =
-            dark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
-        final mutedColor = dark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
+        dark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
+        final mutedColor =
+        dark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
         final borderColor =
-            dark ? const Color(0xFF263859) : const Color(0xFFCBD5E1);
+        dark ? const Color(0xFF263859) : const Color(0xFFCBD5E1);
         final isDesktop = MediaQuery.of(context).size.width >= 960;
 
         final reports = store.reports;
@@ -744,10 +756,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             inputDecorationTheme: InputDecorationTheme(
               filled: true,
               fillColor: inputFillColor,
-              labelStyle: TextStyle(color: textColor.withValues(alpha: 0.8), fontSize: 13, fontWeight: FontWeight.w600),
+              labelStyle: TextStyle(
+                  color: textColor.withValues(alpha: 0.8),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600),
               hintStyle: TextStyle(color: mutedColor, fontSize: 13),
               contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(color: borderColor),
@@ -805,15 +820,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 switchOutCurve: Curves.easeInCubic,
                                 transitionBuilder: (child, anim) =>
                                     FadeTransition(
-                                  opacity: anim,
-                                  child: SlideTransition(
-                                    position: Tween<Offset>(
+                                      opacity: anim,
+                                      child: SlideTransition(
+                                        position: Tween<Offset>(
                                             begin: const Offset(0, 0.02),
                                             end: Offset.zero)
-                                        .animate(anim),
-                                    child: child,
-                                  ),
-                                ),
+                                            .animate(anim),
+                                        child: child,
+                                      ),
+                                    ),
                                 child: KeyedSubtree(
                                   key: ValueKey(_selectedView),
                                   child: _buildActiveWorkspace(
@@ -1010,13 +1025,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             borderRadius: BorderRadius.circular(14),
             gradient: active
                 ? LinearGradient(colors: [
-                    _kToskaMain.withValues(alpha: 0.45),
-                    Colors.white.withValues(alpha: 0.14)
-                  ])
+              _kToskaMain.withValues(alpha: 0.45),
+              Colors.white.withValues(alpha: 0.14)
+            ])
                 : null,
             border: active
                 ? const Border(
-                    left: BorderSide(color: _kSkyAccent, width: 3.5))
+                left: BorderSide(color: _kSkyAccent, width: 3.5))
                 : null,
           ),
           child: Row(
@@ -1042,7 +1057,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               if (badge != null)
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
                       color: badgeColor,
                       borderRadius: BorderRadius.circular(20)),
@@ -1087,7 +1102,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   const SizedBox(width: 10),
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                     decoration: BoxDecoration(
                       color: _kToskaMain.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(20),
@@ -1124,7 +1139,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     hintText: 'Cari barang, pos, ID Satpam...',
                     hintStyle: TextStyle(fontSize: 12, color: mutedColor),
                     prefixIcon:
-                        Icon(Icons.search_rounded, size: 17, color: mutedColor),
+                    Icon(Icons.search_rounded, size: 17, color: mutedColor),
                     contentPadding: EdgeInsets.zero,
                     filled: true,
                     fillColor: inputFillColor,
@@ -1148,7 +1163,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               const SizedBox(width: 6),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   border: Border(left: BorderSide(color: borderColor)),
                 ),
@@ -1381,17 +1396,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Widget _buildActiveWorkspace(
-    bool dark,
-    List<Report> reports,
-    List<Claim> claims,
-    List<AppNotif> notifs,
-    List<EarlyAlert> alerts,
-    Color cardColor,
-    Color inputFillColor,
-    Color textColor,
-    Color mutedColor,
-    Color borderColor,
-  ) {
+      bool dark,
+      List<Report> reports,
+      List<Claim> claims,
+      List<AppNotif> notifs,
+      List<EarlyAlert> alerts,
+      Color cardColor,
+      Color inputFillColor,
+      Color textColor,
+      Color mutedColor,
+      Color borderColor,
+      ) {
     switch (_selectedView) {
       case 0:
         return _buildAuditTrailView(
@@ -1457,7 +1472,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: _kToskaMain.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(20),
@@ -1514,8 +1529,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             isVerified
                                 ? Icons.handshake_rounded
                                 : (isClaim
-                                    ? Icons.notifications_active_rounded
-                                    : Icons.shield_rounded),
+                                ? Icons.notifications_active_rounded
+                                : Icons.shield_rounded),
                             color: dark && badgeColor == _kNavyMain
                                 ? _kSkyAccent
                                 : badgeColor,
@@ -1591,7 +1606,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               ),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE11D48).withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(20),
@@ -1619,7 +1634,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   SizedBox(height: 8),
                   Text('Kondisi Aman — Tidak Ada Peringatan Dini',
                       style:
-                          TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                      TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
                   SizedBox(height: 4),
                   Text(
                       'Tidak ditemukan sengketa klaim ganda maupun barang mengendap lebih dari 7 hari.',
@@ -1713,9 +1728,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           .snapshots(),
       builder: (context, officerSnap) {
         final officerDocs = officerSnap.data?.docs ?? [];
-        final officersByPos = <String, List<Map<String, dynamic>>>{};
+        final officersByPos = <String, List<dynamic>>{};
         for (final doc in officerDocs) {
-          final data = Map<String, dynamic>.from(doc.data() as Map<String, dynamic>);
+          final data =
+          Map<String, dynamic>.from(doc.data() as Map<String, dynamic>);
           data['id'] = doc.id;
           final posKey = (data['post'] as String?) ?? '';
           if (posKey.isNotEmpty) {
@@ -1760,7 +1776,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       final hasGuard = guardsHere.isNotEmpty;
                       final onDutyHere = guardsHere
                           .where((g) =>
-                              isShiftActiveNow((g['shift'] as String?) ?? ''))
+                          isShiftActiveNow((g['shift'] as String?) ?? ''))
                           .toList();
 
                       return Container(
@@ -1775,8 +1791,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             color: onDutyHere.isNotEmpty
                                 ? _kToskaMain.withValues(alpha: 0.65)
                                 : (hasGuard
-                                    ? _kToskaMain.withValues(alpha: 0.3)
-                                    : borderColor),
+                                ? _kToskaMain.withValues(alpha: 0.3)
+                                : borderColor),
                           ),
                         ),
                         child: Column(
@@ -1908,7 +1924,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         final guardsHere = officersByPos[r.pos] ?? [];
                         final onDuty = guardsHere
                             .where((g) => isShiftActiveNow(
-                                (g['shift'] as String?) ?? ''))
+                            (g['shift'] as String?) ?? ''))
                             .firstOrNull;
                         final displayGuard = onDuty ?? guardsHere.firstOrNull;
 
@@ -2042,7 +2058,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   ),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: _kToskaMain, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                      backgroundColor: _kToskaMain,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 15),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
                     ),
@@ -2160,13 +2179,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         style: TextStyle(color: textColor, fontSize: 13),
                         items: _allPosList
                             .map((p) => DropdownMenuItem(
-                                value: p,
-                                child: Text(p,
-                                    style: TextStyle(color: textColor))))
+                            value: p,
+                            child: Text(p,
+                                style: TextStyle(color: textColor))))
                             .toList(),
                         onChanged: (v) => setState(() => _satpamPos = v),
                         decoration:
-                            const InputDecoration(labelText: 'Pos Jaga'),
+                        const InputDecoration(labelText: 'Pos Jaga'),
                       ),
                     ),
                     SizedBox(
@@ -2276,8 +2295,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     if (_searchQuery.isEmpty) return true;
                     final d = doc.data() as Map<String, dynamic>;
                     final hay =
-                        '${doc.id} ${d['name']} ${d['post']} ${d['shift']}'
-                            .toLowerCase();
+                    '${doc.id} ${d['name']} ${d['post']} ${d['shift']}'
+                        .toLowerCase();
                     return hay.contains(_searchQuery);
                   }).toList();
 
@@ -2299,7 +2318,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         Divider(height: 1, color: borderColor),
                     itemBuilder: (context, i) {
                       final doc = docs[i];
-                      final data = Map<String, dynamic>.from(doc.data() as Map<String, dynamic>);
+                      final data = Map<String, dynamic>.from(
+                          doc.data() as Map<String, dynamic>);
                       final id = doc.id;
                       final name = (data['name'] as String?) ?? id;
                       final post = (data['post'] as String?) ?? '-';
@@ -2325,10 +2345,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                   height: 42,
                                   decoration: BoxDecoration(
                                     color: (onDutyNow
-                                            ? _kToskaMain
-                                            : (active
-                                                ? _kNavyMain
-                                                : Colors.grey))
+                                        ? _kToskaMain
+                                        : (active
+                                        ? _kNavyMain
+                                        : Colors.grey))
                                         .withValues(alpha: 0.14),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -2337,10 +2357,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                     color: onDutyNow
                                         ? _kToskaMain
                                         : (active
-                                            ? (dark
-                                                ? _kSkyAccent
-                                                : _kNavyMain)
-                                            : Colors.grey),
+                                        ? (dark
+                                        ? _kSkyAccent
+                                        : _kNavyMain)
+                                        : Colors.grey),
                                   ),
                                 ),
                                 const SizedBox(width: 12),
@@ -2363,28 +2383,28 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                             color: onDutyNow
                                                 ? _kToskaMain
                                                 : (active
-                                                    ? Colors.blueGrey
-                                                        .withValues(alpha: 0.16)
-                                                    : Colors.redAccent
-                                                        .withValues(
-                                                            alpha: 0.15)),
+                                                ? Colors.blueGrey
+                                                .withValues(alpha: 0.16)
+                                                : Colors.redAccent
+                                                .withValues(
+                                                alpha: 0.15)),
                                             borderRadius:
-                                                BorderRadius.circular(8),
+                                            BorderRadius.circular(8),
                                           ),
                                           child: Text(
                                             onDutyNow
                                                 ? '● SEDANG BERTUGAS'
                                                 : (active
-                                                    ? 'TERJADWAL'
-                                                    : 'NONAKTIF'),
+                                                ? 'TERJADWAL'
+                                                : 'NONAKTIF'),
                                             style: TextStyle(
                                               fontSize: 10,
                                               fontWeight: FontWeight.w800,
                                               color: onDutyNow
                                                   ? Colors.white
                                                   : (active
-                                                      ? textColor
-                                                      : Colors.redAccent),
+                                                  ? textColor
+                                                  : Colors.redAccent),
                                             ),
                                           ),
                                         ),
@@ -2527,8 +2547,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       children: [
                         CircleAvatar(
                           backgroundColor: (blocked
-                                  ? Colors.redAccent
-                                  : _kToskaMain)
+                              ? Colors.redAccent
+                              : _kToskaMain)
                               .withValues(alpha: 0.14),
                           child: Icon(
                             blocked
@@ -2696,8 +2716,3 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     );
   }
 }
-
-
-
-
-

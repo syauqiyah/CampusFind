@@ -1879,11 +1879,26 @@ class PublicDetailScreen extends StatelessWidget {
                             QrScreen(kind: 'C', targetId: mine.id)))),
           ] else if (found)
             PrimaryButton(
-                'Lapor Kepemilikan / Ajukan Klaim',
-                    () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => ClaimScreen(r)))),
+              'Lapor Kepemilikan / Ajukan Klaim',
+                  () {
+                final c = Claim(
+                  id: store.nextClaimId(),
+                  reportId: r.id,
+                  claimer: store.email,
+                  answer: 'Klaim via scan QR satpam',
+                  proof: 'Diajukan langsung melalui scan QR pos satpam',
+                  photo: r.photo,
+                  date: DateTime.now(),
+                );
+                store.addClaim(c);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => QrScreen(kind: 'C', targetId: c.id),
+                  ),
+                );
+              },
+            ),
         ]);
       },
     ),
@@ -2347,7 +2362,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
               const SizedBox(height: 10),
               FilterChips(const ['Semua', 'Belum dibaca'], f,
-                  (v) => setState(() => f = v)),
+                      (v) => setState(() => f = v)),
               const SizedBox(height: 14),
               if (list.isEmpty)
                 Padding(
@@ -2371,19 +2386,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             borderRadius: BorderRadius.circular(14),
                             border: !item.read
                                 ? Border.all(
-                                    color: toskaAccent.withValues(alpha: 0.5),
-                                    width: 1.2,
-                                  )
+                              color: toskaAccent.withValues(alpha: 0.5),
+                              width: 1.2,
+                            )
                                 : cardBorder,
                             boxShadow: dark
                                 ? null
                                 : [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.03),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.03),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(14),
@@ -2409,12 +2424,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                   padding: const EdgeInsets.all(16),
                                   child: Column(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    CrossAxisAlignment.start,
                                     children: [
                                       // Top Row: Title + Unread Indicator & Time
                                       Row(
                                         crossAxisAlignment:
-                                            CrossAxisAlignment.center,
+                                        CrossAxisAlignment.center,
                                         children: [
                                           if (!item.read) ...[
                                             Container(

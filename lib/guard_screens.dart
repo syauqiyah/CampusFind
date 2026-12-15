@@ -70,19 +70,27 @@ class _GuardShellState extends State<GuardShell> {
               centerTooltip: 'QR Pos Satpam',
               items: [
                 NavItem(
-                  Icons.dashboard_outlined, Icons.dashboard_rounded, 'Beranda',
+                  Icons.dashboard_outlined,
+                  Icons.dashboard_rounded,
+                  'Beranda',
                   badge: n,
                 ),
                 NavItem(
-                  Icons.list_alt_outlined, Icons.list_alt_rounded, 'Laporan',
+                  Icons.list_alt_outlined,
+                  Icons.list_alt_rounded,
+                  'Laporan',
                   key: tutorialKeyGuardTabReports,
                 ),
                 NavItem(
-                  Icons.qr_code_2_outlined, Icons.qr_code_2_rounded, 'QR Pos',
+                  Icons.qr_code_2_outlined,
+                  Icons.qr_code_2_rounded,
+                  'QR Pos',
                   key: tutorialKeyGuardTabQR,
                 ),
                 const NavItem(
-                  Icons.person_outline_rounded, Icons.person_rounded, 'Profil',
+                  Icons.person_outline_rounded,
+                  Icons.person_rounded,
+                  'Profil',
                 ),
               ],
             );
@@ -325,7 +333,8 @@ class _GuardHomeState extends State<GuardHome> {
                   children: [
                     KeyedSubtree(
                       key: tutorialKeyGuardHours,
-                      child: const FadeSlideIn(index: 0, child: HomeHoursCard()),
+                      child: const FadeSlideIn(
+                          index: 0, child: HomeHoursCard()),
                     ),
                     const SizedBox(height: 20),
                     KeyedSubtree(
@@ -506,7 +515,8 @@ class _GuardHomeState extends State<GuardHome> {
                               children: [
                                 Expanded(
                                   child: GestureDetector(
-                                    onTap: () => setState(() => queueTab = 0),
+                                    onTap: () =>
+                                        setState(() => queueTab = 0),
                                     child: AnimatedContainer(
                                       duration:
                                       const Duration(milliseconds: 200),
@@ -516,7 +526,8 @@ class _GuardHomeState extends State<GuardHome> {
                                         color: queueTab == 0
                                             ? kEmeraldSolid
                                             : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius:
+                                        BorderRadius.circular(12),
                                       ),
                                       child: Text(
                                         'Verifikasi (${wait.length})',
@@ -534,7 +545,8 @@ class _GuardHomeState extends State<GuardHome> {
                                 ),
                                 Expanded(
                                   child: GestureDetector(
-                                    onTap: () => setState(() => queueTab = 1),
+                                    onTap: () =>
+                                        setState(() => queueTab = 1),
                                     child: AnimatedContainer(
                                       duration:
                                       const Duration(milliseconds: 200),
@@ -544,7 +556,8 @@ class _GuardHomeState extends State<GuardHome> {
                                         color: queueTab == 1
                                             ? const Color(0xFF2563EB)
                                             : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius:
+                                        BorderRadius.circular(12),
                                       ),
                                       child: Text(
                                         'Klaim (${pend.length})',
@@ -623,23 +636,103 @@ class GuardReportList extends StatefulWidget {
 }
 
 class _GuardReportListState extends State<GuardReportList> {
-  String f = 'Semua', p = 'Semua Pos';
+  String jenisFilter = 'Semua';
+  String posFilter = 'Semua Pos';
+  String statusFilter = 'Semua Status';
+
+  Widget _buildDropdown({
+    required BuildContext context,
+    required String value,
+    required List<String> items,
+    required ValueChanged<String> onChanged,
+  }) {
+    final dark = isDark(context);
+    final currentVal = items.contains(value) ? value : items.first;
+
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: dark ? _kGuardDarkCard : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: dark ? _kGuardDarkBorder : _kGuardLightBorder,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: (dark ? Colors.black : kDeep)
+                .withValues(alpha: dark ? 0.22 : 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: currentVal,
+          isExpanded: true,
+          icon: Icon(
+            Icons.arrow_drop_down_rounded,
+            color: dark ? Colors.white70 : kForestSolid,
+            size: 22,
+          ),
+          dropdownColor: dark ? _kGuardDarkCard : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: dark ? Colors.white : kForestSolid,
+          ),
+          items: items
+              .map(
+                (item) => DropdownMenuItem<String>(
+              value: item,
+              child: Text(
+                item,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          )
+              .toList(),
+          onChanged: (val) {
+            if (val != null) onChanged(val);
+          },
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final dark = isDark(context);
     final bgColor = dark ? const Color(0xFF09111E) : const Color(0xFFF1F5F9);
+    const jenisOptions = ['Semua', 'Hilang', 'Ditemukan'];
+    final statusOptions = [
+      'Semua Status',
+      stWait,
+      stClaimed,
+      stDone,
+      stRejected,
+    ];
 
     return Scaffold(
       backgroundColor: bgColor,
       body: ListenableBuilder(
         listenable: store,
         builder: (context, _) {
+          final posOptions = ['Semua Pos', ...store.availablePosList];
+          if (!posOptions.contains(posFilter)) {
+            posFilter = 'Semua Pos';
+          }
+
           final list = store.reports
               .where((r) =>
-          (f == 'Semua' || r.typeLabel == f || r.status == f) &&
-              (p == 'Semua Pos' || r.pos == p))
+          (jenisFilter == 'Semua' || r.typeLabel == jenisFilter) &&
+              (posFilter == 'Semua Pos' || r.pos == posFilter) &&
+              (statusFilter == 'Semua Status' || r.status == statusFilter))
               .toList();
+
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             child: Stack(
@@ -671,29 +764,100 @@ class _GuardReportListState extends State<GuardReportList> {
                           children: [
                             sectionHeading(context, 'Filter Laporan'),
                             const SizedBox(height: 10),
-                            FilterChips(
-                              const [
-                                'Semua',
-                                'Hilang',
-                                'Ditemukan',
-                                stWait,
-                                stClaimed,
-                                stDone,
-                                stRejected,
-                              ],
-                              f,
-                                  (v) => setState(() => f = v),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: dark ? _kGuardDarkCard : Colors.white,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: dark
+                                      ? _kGuardDarkBorder
+                                      : _kGuardLightBorder,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: (dark ? Colors.black : kDeep)
+                                        .withValues(alpha: dark ? 0.22 : 0.04),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                children: List.generate(jenisOptions.length, (i) {
+                                  final label = jenisOptions[i];
+                                  final selected = jenisFilter == label;
+                                  return Expanded(
+                                    child: GestureDetector(
+                                      onTap: () =>
+                                          setState(() => jenisFilter = label),
+                                      child: AnimatedContainer(
+                                        duration:
+                                        const Duration(milliseconds: 180),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 11),
+                                        decoration: BoxDecoration(
+                                          color: selected
+                                              ? kEmeraldSolid
+                                              : Colors.transparent,
+                                          borderRadius:
+                                          BorderRadius.circular(13),
+                                          border: !selected && i == 1
+                                              ? Border.symmetric(
+                                            vertical: BorderSide(
+                                              color: dark
+                                                  ? _kGuardDarkBorder
+                                                  : _kGuardLightBorder,
+                                            ),
+                                          )
+                                              : null,
+                                        ),
+                                        child: Text(
+                                          label,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: selected
+                                                ? Colors.white
+                                                : (dark
+                                                ? Colors.white70
+                                                : kForestSolid),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ),
                             ),
-                            const SizedBox(height: 8),
-                            FilterChips(
-                              ['Semua Pos', ...store.availablePosList],
-                              p,
-                                  (v) => setState(() => p = v),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildDropdown(
+                                    context: context,
+                                    value: posFilter,
+                                    items: posOptions,
+                                    onChanged: (val) =>
+                                        setState(() => posFilter = val),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _buildDropdown(
+                                    context: context,
+                                    value: statusFilter,
+                                    items: statusOptions,
+                                    onChanged: (val) =>
+                                        setState(() => statusFilter = val),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
                       sectionHeading(context, 'Arsip Laporan',
                           trailing: '${list.length} data'),
                       const SizedBox(height: 10),
